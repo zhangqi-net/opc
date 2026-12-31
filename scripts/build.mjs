@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE, SECTIONS } from '../src/site.config.mjs';
-import { PARTNERS, hasPromo, PROMO_DISCLOSURE } from '../src/partners.config.mjs';
+import { PARTNERS, PROMO_DISCLOSURE } from '../src/partners.config.mjs';
 import { renderChapter, renderWide, renderSimple, renderHome, render404, esc } from '../src/layout.mjs';
 
 const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -51,14 +51,20 @@ const expandCode = (raw) =>
   });
 
 // 把页面里的 {{partner:id}} / {{promo-disclosure}} 替换为 src/partners.config.mjs 中的链接与声明
-const applyPartners = (html) =>
-  html
-    .replace(/\{\{partner:([a-z0-9-]+)\}\}/g, (m, id) => {
-      const p = PARTNERS[id];
-      if (!p) throw new Error(`partners.config.mjs 中缺少 id：${id}`);
-      return p.url;
-    })
-    .replace(/\{\{promo-disclosure\}\}/g, () => (hasPromo() ? `<span class="promo-note">${PROMO_DISCLOSURE}</span>` : ''));
+// 推广声明按页面内实际出现的 promo 链接判断：本页没有返佣链接就不显示声明
+const applyPartners = (html) => {
+  const ids = [];
+  const out = html.replace(/\{\{partner:([a-z0-9-]+)\}\}/g, (m, id) => {
+    const p = PARTNERS[id];
+    if (!p) throw new Error(`partners.config.mjs 中缺少 id：${id}`);
+    ids.push(id);
+    return p.url;
+  });
+  const pagePromo = ids.some((id) => PARTNERS[id].promo);
+  return out.replace(/\{\{promo-disclosure\}\}/g, () =>
+    pagePromo ? `<span class="promo-note">${PROMO_DISCLOSURE}</span>` : ''
+  );
+};
 
 // 为 h2/h3 补齐锚点并提取本页目录
 function buildToc(html) {

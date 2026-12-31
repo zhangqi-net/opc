@@ -48,13 +48,14 @@ export const PARTNERS = {
   // ---------- 云主机 ----------
   'aliyun-swas': {
     name: '阿里云 · 轻量应用服务器',
-    url: 'https://www.aliyun.com/product/swas',
-    promo: false
+    // 阿里云云大使「云小站」推广链接（2026-12-31 挂载）
+    url: 'https://www.aliyun.com/minisite/goods?userCode=fhwep3m6',
+    promo: true
   },
   'aliyun-ecs': {
     name: '阿里云 · 云服务器 ECS',
-    url: 'https://www.aliyun.com/product/ecs',
-    promo: false
+    url: 'https://www.aliyun.com/minisite/goods?userCode=fhwep3m6',
+    promo: true
   },
   'tencent-lighthouse': {
     name: '腾讯云 · 轻量应用服务器',
@@ -103,4 +104,4 @@ export const hasPromo = () => Object.values(PARTNERS).some((p) => p.promo);
 
 // 页面推广声明（由构建注入到 {{promo-disclosure}}）
 export const PROMO_DISCLOSURE =
-  '推广声明：本页部分厂商链接为推广返佣链接——你通过链接购买的价格与官网一致，不影响本站的选型建议与排序。';
+  '推广声明：本页部分厂商链接为推广返佣链接——你通过链接购买不会增加任何费用（新客如有专属折扣以结算页为准），也不影响本站的选型建议与排序。';
