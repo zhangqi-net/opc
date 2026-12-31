@@ -2,7 +2,7 @@
 
 写给 **一人公司（One Person Company）** 的 IT 基础设施手册：怎么用最低成本把域名、备案、云主机、网站、数据库、安全基线搭起来并保持合规；负载变重之后，怎么算清云账单、判断要不要托管物理机，以及如何用 AI Agent 按 Skill 来运维它们。
 
-- 在线阅读：<https://zhangqi-net.github.io/opc/>
+- 在线阅读：<https://ops.zhangqi.net/>
 - 仓库：<https://github.com/zhangqi-net/opc>
 - 面向中国大陆读者编写，合规口径以《网络安全法》（2026-01-01 施行的修订版）、《数据安全法》、《个人信息保护法》、《网络数据安全管理条例》等公开规定为准；内容更新日期见站点页脚。
 
@@ -60,6 +60,7 @@ mkdir -p ~/.claude/skills && cp -r skills/* ~/.claude/skills/
 ├── skills/                    # 5 个 AI 运维 Skill 与脚本、模板
 ├── templates/                 # 通用配置与脚本模板
 ├── .github/workflows/pages.yml# GitHub Pages 自动部署
+├── CNAME                      # 自定义域名 ops.zhangqi.net（构建生成）
 ├── index.html / 404.html / sitemap.xml / robots.txt / *.html   # 构建产物（已提交，便于静态托管）
 └── src/pages/site/            # 首页与关于页
 ```
@@ -94,15 +95,17 @@ npm run dev       # 构建并启动本地预览 http://localhost:4173
 
 ## 部署到 GitHub Pages
 
-仓库已内置 `.github/workflows/pages.yml`：
+站点当前绑定自定义域名 **<https://ops.zhangqi.net/>**，仓库已内置 `.github/workflows/pages.yml`：
 
 1. 推送到 `main` 分支。
 2. 仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。
-3. workflow 会重新构建并部署整个静态目录，站点地址为 `https://<owner>.github.io/opc/`。
+3. workflow 会重新构建并部署整个静态目录；仓库根目录的 `CNAME`（内容 `ops.zhangqi.net`，由构建自动生成）告诉 Pages 使用该自定义域名。
 
-也可以选择 **Deploy from a branch**：分支 `main`、目录 `/ (root)`（构建产物已提交在根目录，且包含 `.nojekyll`）。
+**自定义域名 DNS**：在 `zhangqi.net` 的解析服务商处添加一条记录 —— 类型 `CNAME`、主机记录 `ops`、记录值 `zhangqi-net.github.io`、TTL 600。若用 Cloudflare，代理状态需设为 **DNS only（灰云）**。然后在 **Settings → Pages → Custom domain** 填入 `ops.zhangqi.net`，DNS 校验通过后勾选 **Enforce HTTPS**。
 
-若 fork 后要改站点地址或名称，修改 `src/site.config.mjs` 中的 `SITE.url` 等字段后重新构建。
+也可以选择 **Deploy from a branch**：分支 `main`、目录 `/ (root)`（构建产物已提交在根目录，且包含 `.nojekyll` 与 `CNAME`）。
+
+换域名时：修改 `src/site.config.mjs` 中的 `SITE.url`（如 `https://ops.zhangqi.net`），重新 `npm run build` —— `CNAME`、404 页前缀、canonical、sitemap 会一起更新（`SITE.url` 不是 `*.github.io` 时构建会自动写入 `CNAME`）。
 
 ## 贡献
 

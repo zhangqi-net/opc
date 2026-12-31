@@ -177,7 +177,7 @@ function build() {
     }
   }
 
-  // 404 页可能出现在任意路径下，必须使用绝对前缀（GitHub Pages 项目站点为 /opc/）
+  // 404 页可能出现在任意路径下，必须使用绝对前缀（自定义域名时为 /，默认项目站点为 /opc/）
   const basePath = new URL(SITE.url).pathname.replace(/\/?$/, '/');
   outputs.set('404.html', render404({ prefix: basePath }));
 
@@ -195,6 +195,12 @@ function build() {
   );
   outputs.set('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE.url}/sitemap.xml\n`);
   outputs.set('.nojekyll', '');
+
+  // GitHub Pages 自定义域名：绑定非 github.io 域名时写入 CNAME（随构建一起维护）
+  const siteHost = new URL(SITE.url).host;
+  if (!siteHost.endsWith('.github.io')) {
+    outputs.set('CNAME', `${siteHost}\n`);
+  }
 
   // 清理上次构建残留
   let old = [];
