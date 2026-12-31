@@ -62,3 +62,15 @@
 - **账号类型不能变**：先加入再改企业认证 → 失去资格（腾讯、百度、UCloud 明确）。
 - **不能仿冒**：华为协议明确不得以官方名义推广、不得照搬官网页面；高额返利承诺、刷单、链接劫持都会冻结佣金。
 - **老平台的变动**：华为云 2026-01 暂停即为例；不要把返佣收入当成稳定现金流，只当"顺带的补贴"。
+
+## 五、主要来源（2026-12-31 访问）
+
+- 阿里云云大使：<https://dashi.aliyun.com/> · 推广规则问答 <https://developer.aliyun.com/article/1744742> · 2026-10 规则 <https://developer.aliyun.com/article/1768442>
+- 腾讯云 CPS（国内）：<https://cloud.tencent.com/developer/article/2539548> · 返佣产品明细 <https://cloud.tencent.com/developer/article/1825991> · 历史规则与税率调整 <https://www.qcloud.com/developer/article/2009444>
+- 华为云奖励推广计划暂停运营通知：<https://www.huaweicloud.com/notice/2025/20251230101027580.html> · <https://activity.huaweicloud.com/cps/>
+- 京东云云推客规则：<https://docs.jdcloud.com/cn/yuntuike/rules> · 返利协议 <https://docs.jdcloud.com/cn/product-service-agreement/recommended-rebate-user-agreement> · 开发者社区 <https://developer.jdcloud.com/topics/3374>
+- 百度智能云云推广大使：<https://cloud.baidu.com/campaign/ambassador/index.html> · 规则 <https://cloud.baidu.com/doc/Yundashi/s/2ltqy0ovp>
+- UCloud U 大使返利规则：<https://docs.ucloud.cn/cps_platform/rules> · 活动页 <https://ucloud.cn/site/active/regift.html>
+- 西部数码云合伙人：<https://west263.cn/active/tuijiannew> · 代理招募 <https://www.west.vip/Active/agent/>
+- 火山引擎合作伙伴：<https://partner.volcengine.com/>
+- Namecheap 佣金表：<https://www.namecheap.com/support/knowledgebase/article.aspx/9933/55/what-are-the-namecheap-commission-rates> · NameSilo 联盟归因说明 <https://www.namesilo.com/questions/developers-and-investors/how-does-namesilo-affiliate-tracking-and-commission-attribution-work>
