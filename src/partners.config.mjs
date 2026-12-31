@@ -4,8 +4,6 @@
 // 加入某家厂商的返佣计划后：把该条的 url 换成你的专属推广链接（保留 id 不变），
 // 并把 promo 改为 true —— 之后页面上的「推广声明」会自动出现（{{promo-disclosure}}）。
 // 改完执行 npm run build 并提交。
-//
-// 返佣调研、各平台所需资料见 docs/affiliate.md。
 
 export const PARTNERS = {
   // ---------- 域名注册商 ----------

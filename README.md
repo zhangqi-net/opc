@@ -54,8 +54,6 @@ mkdir -p ~/.claude/skills && cp -r skills/* ~/.claude/skills/
 │   ├── partners.config.mjs    # 域名 / 云主机厂商申请入口与返佣链接
 │   ├── layout.mjs             # 布局：home / chapter / wide / page
 │   └── pages/                 # 内容源：front matter + HTML 片段
-├── docs/affiliate.md          # 各云厂商返佣计划调研与所需资料
-├── docs/affiliate-checklist.md# 返佣申请清单（分平台勾选、资料、台账）
 ├── scripts/
 │   ├── build.mjs              # 零依赖生成器：页面、搜索索引、sitemap、404
 │   └── serve.mjs              # 本地预览服务器
@@ -101,8 +99,7 @@ npm run dev       # 构建并启动本地预览 http://localhost:4173
 域名与云主机的「申请入口」集中在 `src/partners.config.mjs`，页面正文里写 `href="{{partner:aliyun-swas}}"`，构建时替换为对应 URL：
 
 - 加入某家返佣计划后：把该条 `url` 换成专属推广链接，`promo` 改为 `true`（页面会自动出现推广声明）。
-- `{{promo-disclosure}}` 占位符在任一 `promo: true` 时输出声明，否则为空。
-- 各平台返佣比例、加入条件、需要准备的资料与风控坑，见 [`docs/affiliate.md`](docs/affiliate.md)；逐项勾选的申请清单见 [`docs/affiliate-checklist.md`](docs/affiliate-checklist.md)。
+- `{{promo-disclosure}}` 占位符：仅当本页出现 `promo: true` 的链接时输出推广声明，否则为空。
 
 ## 部署到 GitHub Pages
 
