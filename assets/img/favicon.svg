@@ -1,5 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#15140f"/>
-  <circle cx="56" cy="56" r="17" fill="#dd4b24"/>
-  <text x="32" y="39" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20" font-weight="700" fill="#f2eee4">OPC</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="OPC 基建指引">
+  <!-- OPC 基建指引 · 字母 O + 朱砂节点（源于 icon-design 双色线性规范：24×24 画布、圆角端点、≤5 个形状；色板取站点墨色/纸色/朱砂橙） -->
+  <rect width="24" height="24" rx="5.5" fill="#15140f"/>
+  <circle cx="12" cy="12" r="5.9" fill="none" stroke="#f2eee4" stroke-width="2.4"/>
+  <circle cx="17.1" cy="17.1" r="2" fill="#dd4b24" stroke="#15140f" stroke-width="1.5"/>
 </svg>

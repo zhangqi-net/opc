@@ -207,6 +207,30 @@ function build() {
   outputs.set('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE.url}/sitemap.xml\n`);
   outputs.set('.nojekyll', '');
 
+  // PWA / 主屏幕图标清单（路径相对站点根，子路径部署亦可）
+  outputs.set(
+    'site.webmanifest',
+    JSON.stringify(
+      {
+        name: SITE.name,
+        short_name: 'OPC 指引',
+        description: SITE.description,
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        background_color: '#f2eee4',
+        theme_color: '#15140f',
+        icons: [
+          { src: 'assets/img/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'assets/img/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'assets/img/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+        ]
+      },
+      null,
+      2
+    ) + '\n'
+  );
+
   // GitHub Pages 自定义域名：绑定非 github.io 域名时写入 CNAME（随构建一起维护）
   const siteHost = new URL(SITE.url).host;
   if (!siteHost.endsWith('.github.io')) {

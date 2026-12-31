@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="OPC 基建指引">
+  <!-- 全铺满版本（无圆角，供 apple-touch-icon / PWA any 图标栅格化使用，系统自行切圆角） -->
+  <rect width="24" height="24" fill="#15140f"/>
+  <circle cx="12" cy="12" r="5.9" fill="none" stroke="#f2eee4" stroke-width="2.4"/>
+  <circle cx="17.1" cy="17.1" r="2" fill="#dd4b24" stroke="#15140f" stroke-width="1.5"/>
+</svg>

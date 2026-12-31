@@ -38,6 +38,9 @@ function head({ title, description, prefix, canonical }) {
 <meta property="og:type" content="website">
 ${canonical ? `<link rel="canonical" href="${esc(canonical)}">` : ''}
 <link rel="icon" href="${prefix}assets/img/favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="${prefix}assets/img/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="${prefix}assets/img/apple-touch-icon.png">
+<link rel="manifest" href="${prefix}site.webmanifest">
 <script>${THEME_INIT}</script>
 <link rel="stylesheet" href="${prefix}assets/css/style.css">
 </head>`;

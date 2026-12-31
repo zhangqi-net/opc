@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="OPC 基建指引">
+  <!-- 可遮罩图标（maskable）：全出血底色 + 图形内缩至安全区（约 80%），适配 Android 自适应图标裁切 -->
+  <rect width="24" height="24" fill="#15140f"/>
+  <g transform="translate(12 12) scale(0.8) translate(-12 -12)">
+    <circle cx="12" cy="12" r="5.9" fill="none" stroke="#f2eee4" stroke-width="2.4"/>
+    <circle cx="17.1" cy="17.1" r="2" fill="#dd4b24" stroke="#15140f" stroke-width="1.5"/>
+  </g>
+</svg>

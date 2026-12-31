@@ -59,12 +59,12 @@ mkdir -p ~/.claude/skills && cp -r skills/* ~/.claude/skills/
 ├── scripts/
 │   ├── build.mjs              # 零依赖生成器：页面、搜索索引、sitemap、404
 │   └── serve.mjs              # 本地预览服务器
-├── assets/                    # css / js / search-index.json / favicon（构建产物）
+├── assets/                    # css / js / 图标（favicon.svg + PNG 多尺寸）/ search-index.json
 ├── skills/                    # 5 个 AI 运维 Skill 与脚本、模板
 ├── templates/                 # 通用配置与脚本模板
 ├── .github/workflows/pages.yml# GitHub Pages 自动部署
 ├── CNAME                      # 自定义域名 opc.zhangqi.net（构建生成）
-├── index.html / 404.html / sitemap.xml / robots.txt / *.html   # 构建产物（已提交，便于静态托管）
+├── index.html / 404.html / sitemap.xml / robots.txt / site.webmanifest / *.html   # 构建产物（已提交，便于静态托管）
 └── src/pages/site/            # 首页与关于页
 ```
 
