@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>系统安装：云主机重装与物理机装机 · OPC 基建指引</title>
+<meta name="description" content="云主机重装步骤、物理机 U 盘/IPMI 安装流程、BIOS 设置、分区方案、数据盘独立挂载与首次登录验收清单。">
+<meta name="author" content="OPC 基建指引">
+<meta name="theme-color" content="#15140F" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2EEE4" media="(prefers-color-scheme: light)">
+<meta property="og:title" content="系统安装：云主机重装与物理机装机 · OPC 基建指引">
+<meta property="og:description" content="云主机重装步骤、物理机 U 盘/IPMI 安装流程、BIOS 设置、分区方案、数据盘独立挂载与首次登录验收清单。">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://zhangqi-net.github.io/opc/high-resource/skills/os-install/">
+<link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+<script>(function(){try{var t=localStorage.getItem('opc-theme');if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../../../assets/css/style.css">
+</head>
+<body class="page-chapter" data-root="../../../" data-section="high-resource" data-slug="skills/os-install" data-pagefind-meta="url:high-resource/skills/os-install/">
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../../../" aria-label="OPC 基建指引 首页">
+      <span class="brand-mark" aria-hidden="true"><span>OPC</span></span>
+      <span class="brand-text"><strong>基建指引</strong><small>INFRA HANDBOOK</small></span>
+    </a>
+    <nav class="topnav" aria-label="主导航">
+      <a href="../../../low-resource/">低资源起步</a><a href="../../../high-resource/" class="is-active" aria-current="true">高资源自托管</a><a href="../../../opc/">OPC 创业清单</a><a href="../../../tools/">工具与清单</a>
+      <a href="../../../about/">关于</a>
+    </nav>
+    <div class="topbar-act">
+      <button class="icon-btn search-btn" type="button" data-search-open aria-label="站内搜索" title="搜索（⌘K / Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="search-hint">搜索</span><kbd>⌘K</kbd>
+      </button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="切换明暗主题" title="切换主题">
+        <svg class="ico-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg><svg class="ico-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <a class="icon-btn" href="https://github.com/zhangqi-net/opc" target="_blank" rel="noopener" aria-label="GitHub 仓库" title="GitHub 仓库"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12.3c0 5.2 3.3 9.6 7.9 11.2.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0C17.6 4.2 18.6 4.5 18.6 4.5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.7 5.6-5.3 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6a11.6 11.6 0 0 0 7.9-11.2A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+    </div>
+  </div>
+</header>
+<div class="readbar" aria-hidden="true"></div>
+<main id="main">
+  <div class="chapter-layout">
+    <aside class="side" aria-label="本章导航">
+  <div class="side-head">
+    <span class="side-badge">02</span>
+    <div><strong>高资源自托管</strong><small>METAL &amp; AI OPS</small></div>
+  </div>
+  <nav class="side-nav"><a class="side-link" href="../../../high-resource/"><span class="side-no">00</span><span class="side-t">导读</span></a><a class="side-link" href="../../../high-resource/cost-accounting/"><span class="side-no">01</span><span class="side-t">云资源成本核算</span></a><a class="side-link" href="../../../high-resource/cloud-vs-selfhost/"><span class="side-no">02</span><span class="side-t">云 vs 托管 TCO</span></a><a class="side-link" href="../../../high-resource/ai-ops/"><span class="side-no">03</span><span class="side-t">用 AI 管理基础设施</span></a><a class="side-link" href="../../../high-resource/skills/os-selection/"><span class="side-no">04</span><span class="side-t">OS 选型</span></a><a class="side-link is-active" href="../../../high-resource/skills/os-install/" aria-current="page"><span class="side-no">05</span><span class="side-t">系统安装</span></a><a class="side-link" href="../../../high-resource/skills/os-baseline/"><span class="side-no">06</span><span class="side-t">OS 基础配置</span></a><a class="side-link" href="../../../high-resource/skills/service-setup/"><span class="side-no">07</span><span class="side-t">服务搭建</span></a></nav>
+  <div class="side-foot">
+    <a href="../../../tools/cost-calculator/">成本计算器 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a href="../../../tools/checklist/">上线检查清单 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</aside>
+    <article class="article">
+      <nav class="crumbs" aria-label="面包屑"><a href="../../../">首页</a><span>/</span><a href="../../../high-resource/">高资源自托管</a><span>/</span><span>第 05 章</span></nav>
+      <header class="article-head">
+  <p class="kicker">CHAPTER 05 · METAL &amp; AI OPS</p>
+  <h1>系统安装：云主机重装与物理机装机</h1>
+  <p class="lede">云主机重装步骤、物理机 U 盘/IPMI 安装流程、BIOS 设置、分区方案、数据盘独立挂载与首次登录验收清单。</p>
+  <div class="meta"><span>约 6 分钟</span><span>更新 2026-12-31</span><span class="tag">Skill</span><span class="tag">安装</span><span class="tag">分区</span></div>
+</header>
+      <details class="mob-toc"><summary>本页目录 · 10 节</summary><ul><li class="toc-lv2"><a href="#paths">1. 两条路径</a></li><li class="toc-lv2"><a href="#cloud">2. 云主机重装步骤</a></li><li class="toc-lv2"><a href="#baremetal">3. 物理机安装准备</a></li><li class="toc-lv2"><a href="#bios">4. BIOS / UEFI 关键设置</a></li><li class="toc-lv2"><a href="#partition">5. 分区方案：让重装不丢数据</a></li><li class="toc-lv2"><a href="#mount">6. 挂载数据盘（含自动挂载）</a></li><li class="toc-lv2"><a href="#network">7. 静态网络配置（物理机）</a></li><li class="toc-lv2"><a href="#accept">8. 首次登录验收</a></li><li class="toc-lv2"><a href="#ai">9. 让 AI 指导安装（提示词）</a></li><li class="toc-lv2"><a href="#checklist">本章检查清单</a></li></ul></details>
+      <div class="prose">
+<p class="lede">安装系统本身不复杂，容易出问题的是<strong>分区和磁盘布局</strong>：系统盘和数据盘混在一起，重装一次数据全没；或者根分区只给 20G，半年后 Docker 镜像就把磁盘撑爆。这一章把两种安装路径和一套「重装不丢数据」的分区方案讲清楚。</p>
+
+<div class="callout note">
+  <span class="callout-k">对应 Skill</span>
+  <p>仓库路径：<code>skills/os-install/SKILL.md</code>。说「用 os-install 指导我安装 Debian 13 物理机」，Agent 会按本文流程逐步提问与验收。</p>
+</div>
+
+<h2 id="paths">1. 两条路径</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>对比</th><th>云主机重装</th><th>物理机安装</th></tr></thead>
+    <tbody>
+      <tr><td>入口</td><td>云控制台 → 实例 → 重装系统</td><td>IPMI/BMC 虚拟光驱挂载 ISO，或 U 盘启动</td></tr>
+      <tr><td>耗时</td><td>5–15 分钟</td><td>30–60 分钟（含分区与更新）</td></tr>
+      <tr><td>风险</td><td><strong>会清空系统盘</strong>（数据盘视厂商选项）</td><td>装错盘会清空数据盘；RAID 配置错误</td></tr>
+      <tr><td>准备</td><td>确认数据已备份；记下原安全组与云盘挂载</td><td>ISO + SHA256 校验；U 盘（Ventoy/Rufus）或 IPMI；静态 IP 信息</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="cloud">2. 云主机重装步骤</h2>
+<ol class="steps">
+  <li><strong>先备份</strong><p>给系统盘打快照；确认数据库和文件已备份到对象存储或其他机器。<strong>重装不可撤销。</strong></p></li>
+  <li><strong>停止实例</strong><p>在控制台停止实例（部分厂商支持运行中重装，但停止更稳妥）。</p></li>
+  <li><strong>选择镜像与登录方式</strong><p>选 Ubuntu 24.04 LTS / Debian 13 等官方镜像；登录方式选「密钥对」，绑定已有公钥或新建一对并保存私钥。</p></li>
+  <li><strong>重装并等待启动</strong><p>重装完成后检查实例状态为「运行中」，记下公网 IP（通常不变，但确认一下）。</p></li>
+  <li><strong>恢复网络与安全组</strong><p>确认安全组只放行 22（限源 IP）、80、443；如有数据盘，在控制台确认已挂载并在系统内挂载到 <code>/data</code>（见 §6）。</p></li>
+  <li><strong>首次登录验收</strong><p>用密钥登录，执行下文的验收命令，然后继续<a href="../../../high-resource/skills/os-baseline/">OS 基础配置</a>。</p></li>
+</ol>
+<div class="callout warn">
+  <span class="callout-k">备案中的主机不要随意重装/更换</span>
+  <p>更换系统不影响 ICP 备案，但<strong>更换公网 IP、退订重建实例、迁移地域</strong>可能导致备案接入信息不一致，需要办理变更接入。重装前确认操作不会改变实例的接入信息。</p>
+</div>
+
+<h2 id="baremetal">3. 物理机安装准备</h2>
+<ol class="steps">
+  <li><strong>下载 ISO 并校验</strong><p>从发行版官网下载（如 Debian 官方 DVD/网络安装镜像、Ubuntu Server LTS）。校验 SHA256：</p>
+<div class="code" data-lang="bash"><span class="code-title">校验 ISO（以 Debian 为例，替换为实际文件名）</span><pre><code>sha256sum debian-13.x.x-amd64-netinst.iso
+# 与官网 SHA256SUMS 中的值逐位比对</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+  </li>
+  <li><strong>制作启动介质</strong><p>服务器优先用 <strong>IPMI/BMC 虚拟光驱</strong>直接挂载 ISO（不用跑去机房）；需要 U 盘时用 Ventoy（可放多个 ISO）或 Rufus/balenaEtcher 写入。</p></li>
+  <li><strong>进入 BIOS/UEFI 设置</strong><p>开机按 Del/F2（视主板），按 §4 检查关键项；设置 U 盘/虚拟光驱为第一启动项。</p></li>
+  <li><strong>安装过程做对四件事</strong><p>① 语言选英文或简体中文均可，<strong>时区选 Asia/Shanghai</strong>；② 主机名用 <code>opc-prod-01</code> 这种可读命名；③ 磁盘按 §5 分区；④ 勾选安装 OpenSSH Server，并导入你的公钥（或装完再放）。</p></li>
+  <li><strong>首次重启与静态网络</strong><p>拔掉安装介质重启。若机房未提供 DHCP，在安装阶段或 Console 里配置静态 IP、网关、DNS（见 §7）。</p></li>
+</ol>
+
+<h2 id="bios">4. BIOS / UEFI 关键设置</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>项目</th><th>建议</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>启动模式</td><td>UEFI（非 Legacy）</td><td>新系统默认按 UEFI 安装，分区用 GPT</td></tr>
+      <tr><td>Secure Boot</td><td>可关闭，或仅使用支持签名的发行版</td><td>部分发行版/驱动在 Secure Boot 下需要额外签名步骤；关闭可减少装机阻力</td></tr>
+      <tr><td>虚拟化</td><td>开启 VT-x / AMD-V / SVM</td><td>后续跑虚拟机或某些容器特性需要</td></tr>
+      <tr><td>存储控制器</td><td>AHCI 或 RAID 模式（与 RAID 卡一致）</td><td>硬件 RAID 需先在 RAID 卡界面建好虚拟盘；软件 RAID 用 AHCI</td></tr>
+      <tr><td>IPMI / BMC 密码</td><td>立即修改默认密码</td><td>BMC 暴露在管理网也要强密码 + 限制来源</td></tr>
+      <tr><td>来电自启</td><td>开启（Restore on AC Power Loss）</td><td>机房断电恢复后机器自动开机</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="partition">5. 分区方案：让重装不丢数据</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>挂载点</th><th>建议大小</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><code>/boot/efi</code></td><td>512M–1G</td><td>UEFI 启动必需，FAT32</td></tr>
+      <tr><td><code>/</code></td><td>40–80G（ext4/xfs）</td><td>系统与软件；<strong>不要给满全部磁盘</strong>，给日志与更新留余量</td></tr>
+      <tr><td><code>/var</code>（可选独立）</td><td>20–40G</td><td>日志与容器镜像增长快；独立分区可防日志撑爆根分区</td></tr>
+      <tr><td><code>/data</code></td><td>剩余全部空间（独立数据盘）</td><td>数据库、应用数据、备份、Docker 数据目录。<strong>独立磁盘 + 独立挂载</strong>，重装系统只需重新挂载</td></tr>
+      <tr><td><code>swap</code></td><td>小内存 2–4G；内存 ≥ 32G 可给 0–2G 或不用</td><td>应急兜底，不是性能方案；容器场景可改用 zram</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="callout tip">
+  <span class="callout-k">核心原则</span>
+  <p><strong>系统盘只放系统和软件，数据盘独立挂载到 /data。</strong>软件 RAID1 可以用 <code>mdadm</code> 把两块盘做成镜像再分区，或直接买硬件 RAID 卡。重装系统时只格式化系统盘，数据盘在 <code>/etc/fstab</code> 重新挂上即可。</p>
+</div>
+
+<h2 id="mount">6. 挂载数据盘（含自动挂载）</h2>
+<div class="code" data-lang="bash"><span class="code-title">识别数据盘（务必确认设备名，别写错盘！）</span><pre><code>lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINT,UUID
+
+# 仅首次：格式化（会清空该盘！）
+sudo mkfs.ext4 -L data /dev/sdb
+
+# 按 UUID 写入 fstab，避免设备名漂移
+sudo mkdir -p /data
+UUID=$(sudo blkid -s UUID -o value /dev/sdb)
+echo &quot;UUID=$UUID  /data  ext4  defaults,noatime,nofail  0  2&quot; | sudo tee -a /etc/fstab
+sudo mount -a
+df -h /data</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<p>用 <code>nofail</code> 避免数据盘故障时系统卡在启动阶段；<code>noatime</code> 减少不必要的写入。挂载后把应用数据、Docker 数据目录、备份目录都放到 <code>/data</code> 下，例如 <code>/data/apps</code>、<code>/data/backup</code>。</p>
+
+<h2 id="network">7. 静态网络配置（物理机）</h2>
+<p>如果机房只给了静态 IP，需要在系统内配置。Ubuntu 使用 Netplan，示例：</p>
+<div class="code" data-lang="yaml"><span class="code-title">/etc/netplan/01-static.yaml — 按实际网卡名与 IP 替换</span><pre><code>network:
+  version: 2
+  ethernets:
+    eno1:
+      addresses: [203.0.113.10/24]
+      routes:
+        - to: default
+          via: 203.0.113.1
+      nameservers:
+        addresses: [223.5.5.5, 119.29.29.29]</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<div class="code" data-lang="bash"><span class="code-title">应用并验证</span><pre><code>sudo netplan apply
+ip -brief addr show
+ip route
+ping -c 3 223.5.5.5</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<p>Debian 物理机通常用 <code>/etc/network/interfaces</code> 或 NetworkManager（<code>nmcli</code>）；Rocky 用 <code>nmcli</code> 配置。改网络时同样保留一个 Console/IPMI 会话，避免配错失联。</p>
+
+<h2 id="accept">8. 首次登录验收</h2>
+<div class="code" data-lang="bash"><span class="code-title">安装后 10 项检查</span><pre><code>cat /etc/os-release &amp;&amp; uname -m
+timedatectl                      # 时区应为 Asia/Shanghai
+ip -brief addr &amp;&amp; ip route
+df -h &amp;&amp; lsblk
+free -h
+systemctl is-enabled sshd || systemctl is-enabled ssh
+sudo systemctl status ssh --no-pager | head -5
+sudo parted -l 2&gt;/dev/null | head -20
+dmesg -T | grep -iE 'error|fail' | tail -10</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<ul>
+  <li>确认 SSH 可用密钥登录（不是密码），且你当前用的就是普通用户 + sudo。</li>
+  <li>确认数据盘已自动挂载（重启一次验证 fstab 正确）。</li>
+  <li>确认时间、时区正确；NTP 同步正常（<code>timedatectl</code> 看 synchronized: yes）。</li>
+  <li>确认没有报错的硬盘或 RAID 降级（<code>cat /proc/mdstat</code> 或 RAID 卡工具）。</li>
+</ul>
+
+<h2 id="ai">9. 让 AI 指导安装（提示词）</h2>
+<div class="code" data-lang="text"><span class="code-title">交给 os-install Skill</span><pre><code>用 os-install Skill 指导我在一台托管物理机上安装 Debian 13：
+- 机器：2U，2×1TB NVMe，4×4TB SATA，硬件 RAID 卡，IPMI 可用；
+- 目标：系统盘 RAID1、数据盘 RAID10 挂载 /data、SSH 仅密钥登录；
+- 请按步骤输出：RAID 配置 → ISO 挂载 → 分区表 → 安装选项 → 首次登录验收命令。
+每步说明「预期结果」与「失败怎么排查」，涉及格式化的命令先让我确认磁盘设备名。</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+
+<h2 id="checklist">本章检查清单</h2>
+<ul class="check-list">
+  <li><strong>备份</strong>：重装/装机前已快照或备份，确认数据盘不会被误格式化。</li>
+  <li><strong>镜像</strong>：官方 ISO 且 SHA256 校验通过；云主机使用官方镜像。</li>
+  <li><strong>分区</strong>：<code>/</code> 40–80G、<code>/data</code> 独立挂载、fstab 用 UUID 且带 nofail。</li>
+  <li><strong>启动</strong>：UEFI + 来电自启；重启一次确认数据盘自动挂载。</li>
+  <li><strong>登录</strong>：OpenSSH 已装，密钥登录可用，普通用户可 sudo。</li>
+  <li><strong>网络</strong>：IP、网关、DNS、时间同步均正常，IPMI 默认密码已修改。</li>
+</ul>
+
+<p>系统装好了，下一章把它加固成能上生产的样子——<a href="../../../high-resource/skills/os-baseline/">OS 基础配置</a>。</p>
+      </div>
+      <div class="article-foot"><a href="https://github.com/zhangqi-net/opc/edit/main/src/pages/high-resource/skills/os-install.html" target="_blank" rel="noopener">发现错误或过时内容？在 GitHub 编辑本页 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div>
+      <nav class="pager" aria-label="章节翻页"><a class="pager-link is-prev" href="../../../high-resource/skills/os-selection/"><span class="pager-k">← 上一篇</span><strong>OS 选型</strong></a><a class="pager-link is-next" href="../../../high-resource/skills/os-baseline/"><span class="pager-k">下一篇 →</span><strong>OS 基础配置</strong></a></nav>
+    </article>
+    <aside class="toc" aria-label="本页目录"><p class="toc-title">ON THIS PAGE</p><ul><li class="toc-lv2"><a href="#paths">1. 两条路径</a></li><li class="toc-lv2"><a href="#cloud">2. 云主机重装步骤</a></li><li class="toc-lv2"><a href="#baremetal">3. 物理机安装准备</a></li><li class="toc-lv2"><a href="#bios">4. BIOS / UEFI 关键设置</a></li><li class="toc-lv2"><a href="#partition">5. 分区方案：让重装不丢数据</a></li><li class="toc-lv2"><a href="#mount">6. 挂载数据盘（含自动挂载）</a></li><li class="toc-lv2"><a href="#network">7. 静态网络配置（物理机）</a></li><li class="toc-lv2"><a href="#accept">8. 首次登录验收</a></li><li class="toc-lv2"><a href="#ai">9. 让 AI 指导安装（提示词）</a></li><li class="toc-lv2"><a href="#checklist">本章检查清单</a></li></ul></aside>
+  </div>
+</main>
+<footer class="footer">
+  <div class="footer-in">
+    <div class="foot-brand">
+      <span class="brand-mark" aria-hidden="true"><span>OPC</span></span>
+      <p class="foot-title">OPC 基建指引</p>
+      <p class="foot-desc">一人公司的 IT 基础设施手册。写给一个人的全栈基建：从域名备案到托管物理机，从合规底线到 AI 运维。</p>
+      <p class="foot-meta"><a href="https://github.com/zhangqi-net/opc" target="_blank" rel="noopener">GitHub · zhangqi-net/opc <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></p>
+    </div>
+    <div class="foot-col"><h4>低资源起步</h4><a href="../../../low-resource/">官网、博客、小工具、MVP —— 一年几百块把站点合法地跑起来</a></div><div class="foot-col"><h4>高资源自托管</h4><a href="../../../high-resource/">大带宽、大存储、GPU 与持续高负载 —— 算清账，再决定要不要上金属</a></div><div class="foot-col"><h4>OPC 创业清单</h4><a href="../../../opc/">基建之外，一人公司还要搞定主体、合规、收款、合同和获客</a></div><div class="foot-col"><h4>工具与清单</h4><a href="../../../tools/">两个可以直接用的交互工具：算账，和检查有没有漏项</a></div>
+    <div class="foot-col"><h4>关于</h4>
+      <a href="../../../about/">关于本站与免责声明</a>
+      <a href="../../../tools/cost-calculator/">云资源成本计算器</a>
+      <a href="../../../tools/checklist/">上线合规检查清单</a>
+      <a href="https://github.com/zhangqi-net/opc/tree/main/skills" target="_blank" rel="noopener">AI 运维 Skill 包 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 OPC 基建指引 · 内容 CC BY-NC-SA 4.0 · 代码 MIT · 更新于 2026-12-31</span>
+    <span>仅供信息参考，不构成法律意见；法规与价格以主管部门和厂商最新公布为准。</span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="search-row">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="search-input" type="search" placeholder="搜索：备案、云主机、等保、Docker、商标…" autocomplete="off" spellcheck="false">
+      <kbd>ESC</kbd>
+    </div>
+    <div class="search-body" id="search-results">
+      <p class="search-empty">输入关键词开始搜索。支持标题、摘要、标签与正文。</p>
+    </div>
+    <div class="search-tip">回车打开第一条 · ↑↓ 选择 · <span>共 <b id="search-count">0</b> 篇内容</span></div>
+  </div>
+</div>
+<script src="../../../assets/js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+# OPC 服务栈 · systemd unit 模板（非容器应用）
+#
+# 用法：
+#   sudo install -m 0644 myapp.service /etc/systemd/system/myapp.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now myapp
+#   systemctl status myapp --no-pager
+#   journalctl -u myapp -n 50 --no-pager
+#
+# 按实际情况替换：User、WorkingDirectory、EnvironmentFile、ExecStart、ReadWritePaths。
+# 目录约定：程序在 /opt/apps/<name>/current（软链到具体版本目录，便于回滚），数据在 /data/<name>。
+
+[Unit]
+Description=My App (standalone)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=deploy
+Group=deploy
+WorkingDirectory=/opt/apps/myapp
+EnvironmentFile=/opt/apps/myapp/.env
+ExecStart=/opt/apps/myapp/current/myapp
+Restart=on-failure
+RestartSec=3
+
+# 基础加固（按程序需要放宽；若程序要写其他目录，加入 ReadWritePaths）
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+ReadWritePaths=/data/myapp
+
+# 日志走 journald（`journalctl -u myapp` 查看）；如需限制体积，用 systemd 的 LogRateLimit 或 journald 全局上限
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

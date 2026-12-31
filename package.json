@@ -1,0 +1,12 @@
+{
+  "name": "opc-infra-handbook",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OPC 基建指引 —— 写给一人公司的 IT 基础设施手册（零依赖静态站）",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs"
+  },
+  "license": "MIT"
+}

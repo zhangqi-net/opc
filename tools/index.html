@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工具与清单：算账、查漏、落地 · OPC 基建指引</title>
+<meta name="description" content="两个在浏览器里直接运行的小工具：云资源成本计算器（云 vs 自托管 TCO）与上线合规检查清单（41 项，可保存导出）。">
+<meta name="author" content="OPC 基建指引">
+<meta name="theme-color" content="#15140F" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2EEE4" media="(prefers-color-scheme: light)">
+<meta property="og:title" content="工具与清单：算账、查漏、落地 · OPC 基建指引">
+<meta property="og:description" content="两个在浏览器里直接运行的小工具：云资源成本计算器（云 vs 自托管 TCO）与上线合规检查清单（41 项，可保存导出）。">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://zhangqi-net.github.io/opc/tools/">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<script>(function(){try{var t=localStorage.getItem('opc-theme');if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="page-wide" data-root="../" data-section="tools" data-slug="index" data-pagefind-meta="url:tools/">
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../" aria-label="OPC 基建指引 首页">
+      <span class="brand-mark" aria-hidden="true"><span>OPC</span></span>
+      <span class="brand-text"><strong>基建指引</strong><small>INFRA HANDBOOK</small></span>
+    </a>
+    <nav class="topnav" aria-label="主导航">
+      <a href="../low-resource/">低资源起步</a><a href="../high-resource/">高资源自托管</a><a href="../opc/">OPC 创业清单</a><a href="../tools/" class="is-active" aria-current="true">工具与清单</a>
+      <a href="../about/">关于</a>
+    </nav>
+    <div class="topbar-act">
+      <button class="icon-btn search-btn" type="button" data-search-open aria-label="站内搜索" title="搜索（⌘K / Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="search-hint">搜索</span><kbd>⌘K</kbd>
+      </button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="切换明暗主题" title="切换主题">
+        <svg class="ico-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg><svg class="ico-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <a class="icon-btn" href="https://github.com/zhangqi-net/opc" target="_blank" rel="noopener" aria-label="GitHub 仓库" title="GitHub 仓库"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12.3c0 5.2 3.3 9.6 7.9 11.2.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0C17.6 4.2 18.6 4.5 18.6 4.5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.7 5.6-5.3 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6a11.6 11.6 0 0 0 7.9-11.2A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+    </div>
+  </div>
+</header>
+<div class="readbar" aria-hidden="true"></div>
+<main id="main" class="wrap wrap-wide">
+  <nav class="crumbs" aria-label="面包屑"><a href="../">首页</a><span>/</span><a href="../tools/">工具与清单</a><span>/</span><span>总览</span></nav>
+  <header class="article-head">
+  <p class="kicker">SECTION 04 · TOOLS</p>
+  <h1>工具与清单：算账、查漏、落地</h1>
+  <p class="lede">两个在浏览器里直接运行的小工具：云资源成本计算器（云 vs 自托管 TCO）与上线合规检查清单（41 项，可保存导出）。</p>
+  <div class="meta"><span>约 2 分钟</span><span>更新 2026-12-31</span><span class="tag">工具</span></div>
+</header>
+  <div class="tool-body">
+<p class="tool-intro">这两个工具都是<strong>纯前端、零依赖</strong>的：不上传数据、不调用后端，计算结果与勾选进度只保存在你自己的浏览器里。所有默认价格与检查项都可以按实际情况调整。</p>
+
+<div class="tool-grid" style="margin-top:26px">
+  <a class="toolcard" href="../tools/cost-calculator/">
+    <span class="tool-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7h8M8 11h2M12 11h2M16 11h.01M8 15h2M12 15h2M16 15h.01M8 19h2M12 19h4"/></svg>
+    </span>
+    <span>
+      <h3 id="sec-1">云资源成本计算器</h3>
+      <p>左边填云上 8 类科目的月账单，右边填硬件采购、托管、带宽、电力、备份与运维时间；实时给出月成本对比、36 个月累计曲线、回本点与 12/24/36 个月对照表。内置四个场景：官网博客、SaaS 小应用、AI 推理单卡、大内存计算。</p>
+      <span class="tool-go">打开计算器 →</span>
+    </span>
+  </a>
+  <a class="toolcard" href="../tools/checklist/">
+    <span class="tool-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5 6 8.5 9.5 5M4 12.5 6 14.5 9.5 11M4 18.5 6 20.5 9.5 17M12.5 7.5H20M12.5 13.5H20M12.5 19.5H20"/></svg>
+    </span>
+    <span>
+      <h3 id="sec-2">上线合规与安全检查清单</h3>
+      <p>覆盖六个阶段的 41 项检查：主体与域名、备案与手续、主机与部署安全、数据与日志、合规与制度、运营与持续合规。每项附说明与对应章节，勾选进度自动保存，可导出 / 导入 JSON 或直接打印。</p>
+      <span class="tool-go">打开检查清单 →</span>
+    </span>
+  </a>
+</div>
+
+<h2 style="margin:44px 0 14px;font:700 24px/1.3 var(--serif)" id="sec-3">怎么配合章节使用</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>时机</th><th>用什么</th><th>产出</th></tr></thead>
+    <tbody>
+      <tr><td>选路线前</td><td><a href="../tools/cost-calculator/">成本计算器</a></td><td>云 vs 自托管的月成本、36 个月累计曲线、回本点，决定走哪条路线</td></tr>
+      <tr><td>上线前</td><td><a href="../tools/checklist/">上线检查清单</a>（A / B / C 组）</td><td>备案、主机、HTTPS、端口、备份是否就绪</td></tr>
+      <tr><td>上线后 30 日内</td><td>清单 D / E 组</td><td>公安联网备案、日志留存、隐私政策、等保与 AI 备案判断</td></tr>
+      <tr><td>持续运营</td><td>清单 F 组 + 每月成本核算</td><td>续费与订阅合规、对账、监控告警、开源合规、应急预案</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 style="margin:44px 0 14px;font:700 24px/1.3 var(--serif)" id="sec-4">配套 Skill 包</h2>
+<p class="tool-intro">除了浏览器里的工具，仓库的 <a href="https://github.com/zhangqi-net/opc/tree/main/skills" target="_blank" rel="noopener"><code>skills/</code></a> 目录还提供了 5 个可交给 AI Agent 执行的运维技能（<code>opc-infra</code> 总入口 + OS 选型、安装、基线加固、服务搭建），以及加固脚本、Compose 模板、备份脚本与成本核算 CSV 模板。安装与用法见 <a href="../high-resource/ai-ops/#install">用 AI 管理基础设施</a>。</p>
+
+<div class="callout tip" style="margin-top:26px">
+  <span class="callout-k">免责提示</span>
+  <p>计算器中的默认价格为 2025–2026 年市场常见量级，仅用于决策参考，不构成报价；请以云厂商、机房与服务商的实际报价为准。检查清单为一般性信息整理，不构成法律意见，具体要求以主管部门规定为准。</p>
+</div>
+  </div>
+  <nav class="pager" aria-label="章节翻页"><span></span><a class="pager-link is-next" href="../tools/cost-calculator/"><span class="pager-k">下一篇 →</span><strong>云资源成本计算器</strong></a></nav>
+</main>
+<footer class="footer">
+  <div class="footer-in">
+    <div class="foot-brand">
+      <span class="brand-mark" aria-hidden="true"><span>OPC</span></span>
+      <p class="foot-title">OPC 基建指引</p>
+      <p class="foot-desc">一人公司的 IT 基础设施手册。写给一个人的全栈基建：从域名备案到托管物理机，从合规底线到 AI 运维。</p>
+      <p class="foot-meta"><a href="https://github.com/zhangqi-net/opc" target="_blank" rel="noopener">GitHub · zhangqi-net/opc <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></p>
+    </div>
+    <div class="foot-col"><h4>低资源起步</h4><a href="../low-resource/">官网、博客、小工具、MVP —— 一年几百块把站点合法地跑起来</a></div><div class="foot-col"><h4>高资源自托管</h4><a href="../high-resource/">大带宽、大存储、GPU 与持续高负载 —— 算清账，再决定要不要上金属</a></div><div class="foot-col"><h4>OPC 创业清单</h4><a href="../opc/">基建之外，一人公司还要搞定主体、合规、收款、合同和获客</a></div><div class="foot-col"><h4>工具与清单</h4><a href="../tools/">两个可以直接用的交互工具：算账，和检查有没有漏项</a></div>
+    <div class="foot-col"><h4>关于</h4>
+      <a href="../about/">关于本站与免责声明</a>
+      <a href="../tools/cost-calculator/">云资源成本计算器</a>
+      <a href="../tools/checklist/">上线合规检查清单</a>
+      <a href="https://github.com/zhangqi-net/opc/tree/main/skills" target="_blank" rel="noopener">AI 运维 Skill 包 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 OPC 基建指引 · 内容 CC BY-NC-SA 4.0 · 代码 MIT · 更新于 2026-12-31</span>
+    <span>仅供信息参考，不构成法律意见；法规与价格以主管部门和厂商最新公布为准。</span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="search-row">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="search-input" type="search" placeholder="搜索：备案、云主机、等保、Docker、商标…" autocomplete="off" spellcheck="false">
+      <kbd>ESC</kbd>
+    </div>
+    <div class="search-body" id="search-results">
+      <p class="search-empty">输入关键词开始搜索。支持标题、摘要、标签与正文。</p>
+    </div>
+    <div class="search-tip">回车打开第一条 · ↑↓ 选择 · <span>共 <b id="search-count">0</b> 篇内容</span></div>
+  </div>
+</div>
+<script src="../assets/js/app.js" defer></script>
+</body>
+</html>

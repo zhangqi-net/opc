@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>高资源自托管：路线总览 · OPC 基建指引</title>
+<meta name="description" content="当云账单开始肉疼：什么时候该考虑托管物理机、什么时候不该；目标架构、五步落地路径、成本结构与 4 个可执行的 AI 运维 Skill。">
+<meta name="author" content="OPC 基建指引">
+<meta name="theme-color" content="#15140F" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2EEE4" media="(prefers-color-scheme: light)">
+<meta property="og:title" content="高资源自托管：路线总览 · OPC 基建指引">
+<meta property="og:description" content="当云账单开始肉疼：什么时候该考虑托管物理机、什么时候不该；目标架构、五步落地路径、成本结构与 4 个可执行的 AI 运维 Skill。">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://zhangqi-net.github.io/opc/high-resource/">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<script>(function(){try{var t=localStorage.getItem('opc-theme');if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="page-chapter" data-root="../" data-section="high-resource" data-slug="index" data-pagefind-meta="url:high-resource/">
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../" aria-label="OPC 基建指引 首页">
+      <span class="brand-mark" aria-hidden="true"><span>OPC</span></span>
+      <span class="brand-text"><strong>基建指引</strong><small>INFRA HANDBOOK</small></span>
+    </a>
+    <nav class="topnav" aria-label="主导航">
+      <a href="../low-resource/">低资源起步</a><a href="../high-resource/" class="is-active" aria-current="true">高资源自托管</a><a href="../opc/">OPC 创业清单</a><a href="../tools/">工具与清单</a>
+      <a href="../about/">关于</a>
+    </nav>
+    <div class="topbar-act">
+      <button class="icon-btn search-btn" type="button" data-search-open aria-label="站内搜索" title="搜索（⌘K / Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="search-hint">搜索</span><kbd>⌘K</kbd>
+      </button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="切换明暗主题" title="切换主题">
+        <svg class="ico-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg><svg class="ico-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <a class="icon-btn" href="https://github.com/zhangqi-net/opc" target="_blank" rel="noopener" aria-label="GitHub 仓库" title="GitHub 仓库"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12.3c0 5.2 3.3 9.6 7.9 11.2.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0C17.6 4.2 18.6 4.5 18.6 4.5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.7 5.6-5.3 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6a11.6 11.6 0 0 0 7.9-11.2A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+    </div>
+  </div>
+</header>
+<div class="readbar" aria-hidden="true"></div>
+<main id="main">
+  <div class="chapter-layout">
+    <aside class="side" aria-label="本章导航">
+  <div class="side-head">
+    <span class="side-badge">02</span>
+    <div><strong>高资源自托管</strong><small>METAL &amp; AI OPS</small></div>
+  </div>
+  <nav class="side-nav"><a class="side-link is-active" href="../high-resource/" aria-current="page"><span class="side-no">00</span><span class="side-t">导读</span></a><a class="side-link" href="../high-resource/cost-accounting/"><span class="side-no">01</span><span class="side-t">云资源成本核算</span></a><a class="side-link" href="../high-resource/cloud-vs-selfhost/"><span class="side-no">02</span><span class="side-t">云 vs 托管 TCO</span></a><a class="side-link" href="../high-resource/ai-ops/"><span class="side-no">03</span><span class="side-t">用 AI 管理基础设施</span></a><a class="side-link" href="../high-resource/skills/os-selection/"><span class="side-no">04</span><span class="side-t">OS 选型</span></a><a class="side-link" href="../high-resource/skills/os-install/"><span class="side-no">05</span><span class="side-t">系统安装</span></a><a class="side-link" href="../high-resource/skills/os-baseline/"><span class="side-no">06</span><span class="side-t">OS 基础配置</span></a><a class="side-link" href="../high-resource/skills/service-setup/"><span class="side-no">07</span><span class="side-t">服务搭建</span></a></nav>
+  <div class="side-foot">
+    <a href="../tools/cost-calculator/">成本计算器 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a href="../tools/checklist/">上线检查清单 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</aside>
+    <article class="article">
+      <nav class="crumbs" aria-label="面包屑"><a href="../">首页</a><span>/</span><a href="../high-resource/">高资源自托管</a><span>/</span><span>导读</span></nav>
+      <header class="article-head">
+  <p class="kicker">SECTION 02 · METAL &amp; AI OPS</p>
+  <h1>高资源自托管：路线总览</h1>
+  <p class="lede">当云账单开始肉疼：什么时候该考虑托管物理机、什么时候不该；目标架构、五步落地路径、成本结构与 4 个可执行的 AI 运维 Skill。</p>
+  <div class="meta"><span>约 6 分钟</span><span>更新 2026-12-31</span><span class="tag">路线图</span><span class="tag">自托管</span><span class="tag">TCO</span><span class="tag">AI 运维</span></div>
+</header>
+      <details class="mob-toc"><summary>本页目录 · 7 节</summary><ul><li class="toc-lv2"><a href="#when">1. 什么时候该考虑离开云</a></li><li class="toc-lv2"><a href="#when-not">2. 什么时候别自托管</a></li><li class="toc-lv2"><a href="#architecture">3. 目标架构</a></li><li class="toc-lv2"><a href="#steps">4. 五步走向金属</a></li><li class="toc-lv2"><a href="#cost-structure">5. 自托管的成本结构</a></li><li class="toc-lv2"><a href="#compliance">6. 自托管同样绕不开的合规</a></li><li class="toc-lv2"><a href="#skills">7. 四个可执行的 AI 运维 Skill</a></li></ul></details>
+      <div class="prose">
+<p class="lede">高资源路线不是「云用不起就买机器」这么简单。托管物理机省掉的是云的溢价，换来的是<strong>一次性资本支出、机房与带宽的长期合同、以及全部落在你一个人身上的运维责任</strong>。所以这条路线的第一步不是下单，而是算账；第二步也不是装系统，而是想清楚哪些事交给 AI、哪些事必须自己拍板。</p>
+
+<div class="factgrid">
+  <div class="fact"><b>¥1,500+</b><span>自托管月成本起点（含带宽与托管）</span></div>
+  <div class="fact"><b>3–6 周</b><span>从算账到服务上线</span></div>
+  <div class="fact"><b>4 个</b><span>可执行的 AI 运维 Skill</span></div>
+  <div class="fact"><b>1 人 + AI</b><span>运维半径 = 你的判断力 × Agent 执行力</span></div>
+</div>
+
+<h2 id="when">1. 什么时候该考虑离开云</h2>
+<ol class="steps">
+  <li><strong>云账单持续超过自托管 TCO</strong><p>连续 3–6 个月云账单高于「硬件折旧 + 托管 + 带宽 + 电力 + 你的时间成本」，并且负载稳定、不会突然降为零。先用<a href="../high-resource/cost-accounting/">成本核算</a>和<a href="../tools/cost-calculator/">计算器</a>算清楚。</p></li>
+  <li><strong>负载类型是高资源消耗型</strong><p>独占 GPU 推理/训练、持续吃满多核 CPU、TB 级存储、长期 50M 以上带宽。这些资源在云上按零售价计费，在 IDC 托管按批发价采购，价差最明显。</p></li>
+  <li><strong>需要完全掌控硬件与数据位置</strong><p>数据量大且不能放公有云、需要特定硬件（GPU、大内存、加密卡）、需要自定义网络与内核参数。</p></li>
+  <li><strong>已有或可获得低成本硬件</strong><p>自有闲置服务器、二手/全新整机采购价合适、能接受 3–5 年折旧周期。</p></li>
+  <li><strong>愿意接受「单点故障」并会备份</strong><p>一台机器挂了就是全挂。你必须具备：异地备份、快速重装能力、可替换的备件计划，以及用 AI 把恢复时间压到小时级的流程。</p></li>
+</ol>
+
+<h2 id="when-not">2. 什么时候别自托管</h2>
+<div class="callout warn">
+  <span class="callout-k">冷静清单</span>
+  <ul>
+    <li><strong>月流量小、负载低</strong>：一台轻量云主机一年几百块，比一趟机房差旅还便宜，别折腾。</li>
+    <li><strong>没有备份与恢复能力</strong>：连「备份放哪、怎么恢复、多久恢复」都答不上来，先别碰物理机。</li>
+    <li><strong>业务需要弹性</strong>：有明显波峰波谷、需要分钟级扩容、或用户量不确定——云的弹性本身就值溢价。</li>
+    <li><strong>无法承担硬件故障</strong>：单机没有冗余，硬盘、电源、内存都可能坏；你需要能接受几小时到一天的中断，或者再买一台做冗余（成本翻倍）。</li>
+    <li><strong>没有正规 IDC 资源</strong>：别把机器放进来路不明的小机房或「朋友的朋友的机柜」，跑路、断电、拔网线、带宽超售、备案接入不合法，任何一项都能让业务归零。</li>
+  </ul>
+</div>
+
+<h2 id="architecture">3. 目标架构</h2>
+<figure class="figure">
+  <svg viewBox="0 0 820 380" role="img" aria-label="高资源路线架构图：笔记本上的 AI Agent 通过 SSH/VPN 管理通道操作 IDC 机柜中的物理机，物理机上运行 OS 基线、Docker Compose、反向代理、应用、数据库与监控，数据备份到对象存储">
+    <defs>
+      <marker id="ha-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0 0 10 5 0 10z" fill="var(--ink)" opacity=".55"/>
+      </marker>
+    </defs>
+    <!-- IDC boundary -->
+    <rect x="230" y="20" width="360" height="330" rx="18" fill="none" stroke="var(--line-strong)" stroke-width="1.2" stroke-dasharray="5 5" opacity=".55"/>
+    <text x="244" y="42" font-family="ui-monospace, Menlo, monospace" font-size="10" letter-spacing="1.2" fill="var(--muted)">IDC 机柜 · 1U / 2U 托管</text>
+
+    <!-- server -->
+    <rect x="250" y="56" width="320" height="232" rx="12" fill="var(--paper)" stroke="var(--line-strong)"/>
+    <rect x="250" y="56" width="4" height="232" rx="2" fill="var(--accent-2)"/>
+    <text x="266" y="82" font-size="14" font-weight="600" fill="var(--ink)">物理机 · x86_64</text>
+    <text x="266" y="100" font-size="10.5" fill="var(--muted)">2–16 核 · 32–256G 内存 · SSD + 数据盘</text>
+    <!-- chips -->
+    <g font-size="10.5" fill="var(--ink)">
+      <rect x="266" y="116" width="138" height="26" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+      <text x="276" y="133">OS 基线 + SSH 加固</text>
+      <rect x="416" y="116" width="138" height="26" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+      <text x="426" y="133">Docker Compose</text>
+      <rect x="266" y="150" width="138" height="26" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+      <text x="276" y="167">Caddy / Nginx · HTTPS</text>
+      <rect x="416" y="150" width="138" height="26" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+      <text x="426" y="167">应用进程 :3000</text>
+      <rect x="266" y="184" width="138" height="26" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+      <text x="276" y="201">PostgreSQL · Redis</text>
+      <rect x="416" y="184" width="138" height="26" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+      <text x="426" y="201">Uptime Kuma 拨测</text>
+    </g>
+    <text x="266" y="236" font-size="10.5" fill="var(--muted)">系统盘 SSD + 数据盘独立挂载 · RAID1 · 每日加密备份</text>
+    <!-- strip -->
+    <rect x="250" y="298" width="320" height="36" rx="10" fill="var(--accent-2)" opacity=".1"/>
+    <text x="410" y="321" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="var(--accent-2)">带宽 10–100M BGP · 电力 · IP · 机位</text>
+
+    <!-- laptop / agent -->
+    <rect x="10" y="76" width="180" height="76" rx="12" fill="var(--paper)" stroke="var(--line-strong)"/>
+    <rect x="10" y="76" width="4" height="76" rx="2" fill="var(--accent)"/>
+    <text x="26" y="100" font-size="14" font-weight="600" fill="var(--ink)">你的笔记本</text>
+    <text x="26" y="118" font-size="10.5" fill="var(--muted)">AI Agent + 本仓库 Skill</text>
+    <text x="26" y="136" font-size="10.5" fill="var(--muted)">查日志 · 出方案 · 写脚本</text>
+    <line x1="190" y1="114" x2="242" y2="114" stroke="var(--ink)" stroke-width="1.1" stroke-dasharray="4 4" opacity=".6" marker-end="url(#ha-arrow)"/>
+    <text x="196" y="106" font-size="9.5" font-family="ui-monospace, Menlo, monospace" fill="var(--muted)">SSH / VPN</text>
+
+    <!-- internet -->
+    <rect x="636" y="42" width="168" height="52" rx="10" fill="var(--paper)" stroke="var(--line-strong)"/>
+    <text x="650" y="64" font-size="13" font-weight="600" fill="var(--ink)">互联网</text>
+    <text x="650" y="81" font-size="10.5" fill="var(--muted)">访客流量 → 443</text>
+    <line x1="636" y1="68" x2="576" y2="68" stroke="var(--ink)" stroke-width="1" opacity=".5" marker-end="url(#ha-arrow)"/>
+
+    <!-- backup -->
+    <rect x="636" y="124" width="168" height="52" rx="10" fill="var(--paper)" stroke="var(--line-strong)"/>
+    <text x="650" y="146" font-size="13" font-weight="600" fill="var(--ink)">对象存储（异地）</text>
+    <text x="650" y="163" font-size="10.5" fill="var(--muted)">数据库备份 · 静态资源</text>
+    <line x1="576" y1="150" x2="630" y2="150" stroke="var(--ink)" stroke-width="1" stroke-dasharray="4 4" opacity=".5" marker-end="url(#ha-arrow)"/>
+
+    <!-- external probe -->
+    <rect x="636" y="206" width="168" height="52" rx="10" fill="var(--paper)" stroke="var(--line-strong)"/>
+    <text x="650" y="228" font-size="13" font-weight="600" fill="var(--ink)">外部拨测 · 告警</text>
+    <text x="650" y="245" font-size="10.5" fill="var(--muted)">站点 / 端口 / 证书到期</text>
+    <line x1="576" y1="232" x2="630" y2="232" stroke="var(--ink)" stroke-width="1" stroke-dasharray="4 4" opacity=".5" marker-end="url(#ha-arrow)"/>
+
+    <text x="10" y="366" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="var(--muted)">虚线 = 管理或数据通道；AI 只通过受控运维账号操作，高风险变更必须人工确认。</text>
+  </svg>
+  <figcaption>FIG. 2 — 高资源路线参考架构：一台物理机 + 容器化服务 + 异地备份，由 AI 通过受控通道协助运维。</figcaption>
+</figure>
+
+<h2 id="steps">4. 五步走向金属</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>步骤</th><th>章节</th><th>要回答的问题</th><th>产出</th></tr></thead>
+    <tbody>
+      <tr><td>01 算清云账单</td><td><a href="../high-resource/cost-accounting/">云资源成本核算</a></td><td>钱到底花在哪？哪些是固定成本、哪些是流量与存储？</td><td>一张按资源拆分的月度成本表</td></tr>
+      <tr><td>02 云 vs 托管 TCO</td><td><a href="../high-resource/cloud-vs-selfhost/">云主机 vs 托管物理机</a></td><td>三年总账谁更便宜？盈亏平衡在第几个月？隐性成本有哪些？</td><td>一个带结论的 TCO 对比 + 采购清单</td></tr>
+      <tr><td>03 OS 选型</td><td><a href="../high-resource/skills/os-selection/">Skill · OS 选型</a></td><td>Ubuntu、Debian、Rocky 还是国产发行版？</td><td>选定发行版与版本，并写下理由</td></tr>
+      <tr><td>04 安装与基线</td><td><a href="../high-resource/skills/os-install/">安装</a> · <a href="../high-resource/skills/os-baseline/">基础配置</a></td><td>系统怎么装、分区怎么划、SSH/防火墙/更新怎么加固？</td><td>一台按基线配置好的机器</td></tr>
+      <tr><td>05 服务搭建与 AI 运维</td><td><a href="../high-resource/skills/service-setup/">服务搭建</a> · <a href="../high-resource/ai-ops/">用 AI 管理基础设施</a></td><td>服务怎么容器化上线？AI 能做什么、不能做什么？</td><td>可复现的 Compose 栈 + 运维 Skill 工作流</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="cost-structure">5. 自托管的成本结构</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>科目</th><th>典型区间（参考）</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>服务器采购（CAPEX）</td><td>¥6,000–25,000 / 台（通用）；GPU 整机 ¥15,000–40,000+</td><td>按 3–5 年折旧；二手可降本但故障率与质保要自己扛</td></tr>
+      <tr><td>机位托管</td><td>1U 约 ¥300–800 / 月；2U 约 ¥500–1,000 / 月；整柜 ¥5,000–15,000 / 月</td><td>一线城市更贵；含基础电力，超出按度计费；确认是否含 IP</td></tr>
+      <tr><td>独享带宽</td><td>10M BGP 约 ¥300–2,000 / 月；100M 约 ¥5,000–15,000 / 月</td><td>价格与机房位置、路线（单线/BGP）、是否含防御强相关，必须逐项问清</td></tr>
+      <tr><td>电力 / IP</td><td>电费约 ¥1–2 / 度或按 A 计费；额外 IP ¥20–50 / 个 / 月</td><td>高功耗 GPU 机器要确认机柜电力上限（A 数）</td></tr>
+      <tr><td>异地备份 / 对象存储</td><td>¥50–300 / 月</td><td>最容易被忽略，但必须有</td></tr>
+      <tr><td>运维时间</td><td>2–6 小时 / 月 × 你的时薪</td><td>自托管最大的隐性成本；也是 AI 运维要压缩的部分</td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="calc-note">以上为 2025–2026 年市场常见区间（综合北京、成都、贵州等地机房公开报价），不同地区、机柜等级（T3/T3+）、带宽类型差异很大，仅用于量级估算，请以实际报价为准。</p>
+
+<h2 id="compliance">6. 自托管同样绕不开的合规</h2>
+<div class="callout law">
+  <span class="callout-k">托管 ≠ 免责</span>
+  <ul>
+    <li><strong>备案接入仍然需要</strong>：服务器放进 IDC，ICP 备案要通过提供接入服务的 IDC/ISP 服务商提交，备案信息里的接入商是它而不是你。换机房就等于换接入商，需要办理变更接入。</li>
+    <li><strong>选机房先看资质</strong>：确认 IDC 服务商具备增值电信业务经营许可证（IDC/ISP），机房等级、电力冗余、消防与安保可查；避免个人转租的「黑机柜」。</li>
+    <li><strong>日志留存与等保照旧</strong>：《网络安全法》第 23 条的日志留存 ≥ 6 个月、数据备份加密、应急预案等义务不因自托管而减少；等保定级与备案按属地公安要求执行。</li>
+    <li><strong>DDoS 防护要提前问价</strong>：IDC 的清洗服务通常单独计费，被攻击时的流量费可能比托管费还贵；对面向公众的站点，先了解机房的清洗能力与计费方式。</li>
+  </ul>
+</div>
+
+<h2 id="skills">7. 四个可执行的 AI 运维 Skill</h2>
+<div class="card-grid">
+  <div class="card"><span class="card-k">Skill 01</span><h4><a href="../high-resource/skills/os-selection/">os-selection · 操作系统选型</a></h4><p>按负载类型、生命周期、生态与团队熟悉度给出选型结论；涵盖 Ubuntu / Debian / Rocky / Alpine / 国产发行版的对比与 EOL 检查。</p></div>
+  <div class="card"><span class="card-k">Skill 02</span><h4><a href="../high-resource/skills/os-install/">os-install · 系统安装</a></h4><p>云主机重装与物理机 U 盘安装的分步流程：BIOS/UEFI、分区方案、数据盘独立挂载、SSH 密钥注入、首次登录验收。</p></div>
+  <div class="card"><span class="card-k">Skill 03</span><h4><a href="../high-resource/skills/os-baseline/">os-baseline · 基础配置与加固</a></h4><p>用户与 sudo、SSH 加固、防火墙、自动更新、fail2ban、journald 日志上限、Docker 安装与日志限制，附幂等脚本。</p></div>
+  <div class="card"><span class="card-k">Skill 04</span><h4><a href="../high-resource/skills/service-setup/">service-setup · 服务搭建</a></h4><p>用 Docker Compose 起 Caddy + 应用 + PostgreSQL + Redis + Uptime Kuma；systemd 托管、备份 cron、上线验收清单。</p></div>
+</div>
+<div class="callout tip">
+  <span class="callout-k">Skill 在哪里</span>
+  <p>全部 Skill 与模板脚本都在仓库的 <a href="https://github.com/zhangqi-net/opc/tree/main/skills" target="_blank" rel="noopener">skills/ 目录</a> 下，按通用 Agent Skill 规范组织（<code>SKILL.md</code> + <code>scripts/</code> + <code>templates/</code>）。如何加载到 WorkBuddy、Claude Code 或其他 Agent，见<a href="../high-resource/ai-ops/#install">用 AI 管理基础设施 §4</a>。</p>
+</div>
+
+<p>下一步：先打开<a href="../high-resource/cost-accounting/">云资源成本核算</a>，把你上个月的云账单拆开看。</p>
+      </div>
+      <div class="article-foot"><a href="https://github.com/zhangqi-net/opc/edit/main/src/pages/high-resource/index.html" target="_blank" rel="noopener">发现错误或过时内容？在 GitHub 编辑本页 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div>
+      <nav class="pager" aria-label="章节翻页"><span></span><a class="pager-link is-next" href="../high-resource/cost-accounting/"><span class="pager-k">下一篇 →</span><strong>云资源成本核算</strong></a></nav>
+    </article>
+    <aside class="toc" aria-label="本页目录"><p class="toc-title">ON THIS PAGE</p><ul><li class="toc-lv2"><a href="#when">1. 什么时候该考虑离开云</a></li><li class="toc-lv2"><a href="#when-not">2. 什么时候别自托管</a></li><li class="toc-lv2"><a href="#architecture">3. 目标架构</a></li><li class="toc-lv2"><a href="#steps">4. 五步走向金属</a></li><li class="toc-lv2"><a href="#cost-structure">5. 自托管的成本结构</a></li><li class="toc-lv2"><a href="#compliance">6. 自托管同样绕不开的合规</a></li><li class="toc-lv2"><a href="#skills">7. 四个可执行的 AI 运维 Skill</a></li></ul></aside>
+  </div>
+</main>
+<footer class="footer">
+  <div class="footer-in">
+    <div class="foot-brand">
+      <span class="brand-mark" aria-hidden="true"><span>OPC</span></span>
+      <p class="foot-title">OPC 基建指引</p>
+      <p class="foot-desc">一人公司的 IT 基础设施手册。写给一个人的全栈基建：从域名备案到托管物理机，从合规底线到 AI 运维。</p>
+      <p class="foot-meta"><a href="https://github.com/zhangqi-net/opc" target="_blank" rel="noopener">GitHub · zhangqi-net/opc <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></p>
+    </div>
+    <div class="foot-col"><h4>低资源起步</h4><a href="../low-resource/">官网、博客、小工具、MVP —— 一年几百块把站点合法地跑起来</a></div><div class="foot-col"><h4>高资源自托管</h4><a href="../high-resource/">大带宽、大存储、GPU 与持续高负载 —— 算清账，再决定要不要上金属</a></div><div class="foot-col"><h4>OPC 创业清单</h4><a href="../opc/">基建之外，一人公司还要搞定主体、合规、收款、合同和获客</a></div><div class="foot-col"><h4>工具与清单</h4><a href="../tools/">两个可以直接用的交互工具：算账，和检查有没有漏项</a></div>
+    <div class="foot-col"><h4>关于</h4>
+      <a href="../about/">关于本站与免责声明</a>
+      <a href="../tools/cost-calculator/">云资源成本计算器</a>
+      <a href="../tools/checklist/">上线合规检查清单</a>
+      <a href="https://github.com/zhangqi-net/opc/tree/main/skills" target="_blank" rel="noopener">AI 运维 Skill 包 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 OPC 基建指引 · 内容 CC BY-NC-SA 4.0 · 代码 MIT · 更新于 2026-12-31</span>
+    <span>仅供信息参考，不构成法律意见；法规与价格以主管部门和厂商最新公布为准。</span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="search-row">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="search-input" type="search" placeholder="搜索：备案、云主机、等保、Docker、商标…" autocomplete="off" spellcheck="false">
+      <kbd>ESC</kbd>
+    </div>
+    <div class="search-body" id="search-results">
+      <p class="search-empty">输入关键词开始搜索。支持标题、摘要、标签与正文。</p>
+    </div>
+    <div class="search-tip">回车打开第一条 · ↑↓ 选择 · <span>共 <b id="search-count">0</b> 篇内容</span></div>
+  </div>
+</div>
+<script src="../assets/js/app.js" defer></script>
+</body>
+</html>

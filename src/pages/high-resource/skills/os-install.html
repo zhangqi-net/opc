@@ -1,0 +1,173 @@
+---
+{
+  "navTitle": "系统安装",
+  "title": "系统安装：云主机重装与物理机装机",
+  "order": 5,
+  "summary": "云主机重装步骤、物理机 U 盘/IPMI 安装流程、BIOS 设置、分区方案、数据盘独立挂载与首次登录验收清单。",
+  "tags": ["Skill", "安装", "分区"]
+}
+---
+<p class="lede">安装系统本身不复杂，容易出问题的是<strong>分区和磁盘布局</strong>：系统盘和数据盘混在一起，重装一次数据全没；或者根分区只给 20G，半年后 Docker 镜像就把磁盘撑爆。这一章把两种安装路径和一套「重装不丢数据」的分区方案讲清楚。</p>
+
+<div class="callout note">
+  <span class="callout-k">对应 Skill</span>
+  <p>仓库路径：<code>skills/os-install/SKILL.md</code>。说「用 os-install 指导我安装 Debian 13 物理机」，Agent 会按本文流程逐步提问与验收。</p>
+</div>
+
+<h2 id="paths">1. 两条路径</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>对比</th><th>云主机重装</th><th>物理机安装</th></tr></thead>
+    <tbody>
+      <tr><td>入口</td><td>云控制台 → 实例 → 重装系统</td><td>IPMI/BMC 虚拟光驱挂载 ISO，或 U 盘启动</td></tr>
+      <tr><td>耗时</td><td>5–15 分钟</td><td>30–60 分钟（含分区与更新）</td></tr>
+      <tr><td>风险</td><td><strong>会清空系统盘</strong>（数据盘视厂商选项）</td><td>装错盘会清空数据盘；RAID 配置错误</td></tr>
+      <tr><td>准备</td><td>确认数据已备份；记下原安全组与云盘挂载</td><td>ISO + SHA256 校验；U 盘（Ventoy/Rufus）或 IPMI；静态 IP 信息</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="cloud">2. 云主机重装步骤</h2>
+<ol class="steps">
+  <li><strong>先备份</strong><p>给系统盘打快照；确认数据库和文件已备份到对象存储或其他机器。<strong>重装不可撤销。</strong></p></li>
+  <li><strong>停止实例</strong><p>在控制台停止实例（部分厂商支持运行中重装，但停止更稳妥）。</p></li>
+  <li><strong>选择镜像与登录方式</strong><p>选 Ubuntu 24.04 LTS / Debian 13 等官方镜像；登录方式选「密钥对」，绑定已有公钥或新建一对并保存私钥。</p></li>
+  <li><strong>重装并等待启动</strong><p>重装完成后检查实例状态为「运行中」，记下公网 IP（通常不变，但确认一下）。</p></li>
+  <li><strong>恢复网络与安全组</strong><p>确认安全组只放行 22（限源 IP）、80、443；如有数据盘，在控制台确认已挂载并在系统内挂载到 <code>/data</code>（见 §6）。</p></li>
+  <li><strong>首次登录验收</strong><p>用密钥登录，执行下文的验收命令，然后继续<a href="/high-resource/skills/os-baseline/">OS 基础配置</a>。</p></li>
+</ol>
+<div class="callout warn">
+  <span class="callout-k">备案中的主机不要随意重装/更换</span>
+  <p>更换系统不影响 ICP 备案，但<strong>更换公网 IP、退订重建实例、迁移地域</strong>可能导致备案接入信息不一致，需要办理变更接入。重装前确认操作不会改变实例的接入信息。</p>
+</div>
+
+<h2 id="baremetal">3. 物理机安装准备</h2>
+<ol class="steps">
+  <li><strong>下载 ISO 并校验</strong><p>从发行版官网下载（如 Debian 官方 DVD/网络安装镜像、Ubuntu Server LTS）。校验 SHA256：</p>
+```
+bash 校验 ISO（以 Debian 为例，替换为实际文件名）
+sha256sum debian-13.x.x-amd64-netinst.iso
+# 与官网 SHA256SUMS 中的值逐位比对
+```
+  </li>
+  <li><strong>制作启动介质</strong><p>服务器优先用 <strong>IPMI/BMC 虚拟光驱</strong>直接挂载 ISO（不用跑去机房）；需要 U 盘时用 Ventoy（可放多个 ISO）或 Rufus/balenaEtcher 写入。</p></li>
+  <li><strong>进入 BIOS/UEFI 设置</strong><p>开机按 Del/F2（视主板），按 §4 检查关键项；设置 U 盘/虚拟光驱为第一启动项。</p></li>
+  <li><strong>安装过程做对四件事</strong><p>① 语言选英文或简体中文均可，<strong>时区选 Asia/Shanghai</strong>；② 主机名用 <code>opc-prod-01</code> 这种可读命名；③ 磁盘按 §5 分区；④ 勾选安装 OpenSSH Server，并导入你的公钥（或装完再放）。</p></li>
+  <li><strong>首次重启与静态网络</strong><p>拔掉安装介质重启。若机房未提供 DHCP，在安装阶段或 Console 里配置静态 IP、网关、DNS（见 §7）。</p></li>
+</ol>
+
+<h2 id="bios">4. BIOS / UEFI 关键设置</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>项目</th><th>建议</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>启动模式</td><td>UEFI（非 Legacy）</td><td>新系统默认按 UEFI 安装，分区用 GPT</td></tr>
+      <tr><td>Secure Boot</td><td>可关闭，或仅使用支持签名的发行版</td><td>部分发行版/驱动在 Secure Boot 下需要额外签名步骤；关闭可减少装机阻力</td></tr>
+      <tr><td>虚拟化</td><td>开启 VT-x / AMD-V / SVM</td><td>后续跑虚拟机或某些容器特性需要</td></tr>
+      <tr><td>存储控制器</td><td>AHCI 或 RAID 模式（与 RAID 卡一致）</td><td>硬件 RAID 需先在 RAID 卡界面建好虚拟盘；软件 RAID 用 AHCI</td></tr>
+      <tr><td>IPMI / BMC 密码</td><td>立即修改默认密码</td><td>BMC 暴露在管理网也要强密码 + 限制来源</td></tr>
+      <tr><td>来电自启</td><td>开启（Restore on AC Power Loss）</td><td>机房断电恢复后机器自动开机</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="partition">5. 分区方案：让重装不丢数据</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>挂载点</th><th>建议大小</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><code>/boot/efi</code></td><td>512M–1G</td><td>UEFI 启动必需，FAT32</td></tr>
+      <tr><td><code>/</code></td><td>40–80G（ext4/xfs）</td><td>系统与软件；<strong>不要给满全部磁盘</strong>，给日志与更新留余量</td></tr>
+      <tr><td><code>/var</code>（可选独立）</td><td>20–40G</td><td>日志与容器镜像增长快；独立分区可防日志撑爆根分区</td></tr>
+      <tr><td><code>/data</code></td><td>剩余全部空间（独立数据盘）</td><td>数据库、应用数据、备份、Docker 数据目录。<strong>独立磁盘 + 独立挂载</strong>，重装系统只需重新挂载</td></tr>
+      <tr><td><code>swap</code></td><td>小内存 2–4G；内存 ≥ 32G 可给 0–2G 或不用</td><td>应急兜底，不是性能方案；容器场景可改用 zram</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="callout tip">
+  <span class="callout-k">核心原则</span>
+  <p><strong>系统盘只放系统和软件，数据盘独立挂载到 /data。</strong>软件 RAID1 可以用 <code>mdadm</code> 把两块盘做成镜像再分区，或直接买硬件 RAID 卡。重装系统时只格式化系统盘，数据盘在 <code>/etc/fstab</code> 重新挂上即可。</p>
+</div>
+
+<h2 id="mount">6. 挂载数据盘（含自动挂载）</h2>
+```
+bash 识别数据盘（务必确认设备名，别写错盘！）
+lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINT,UUID
+
+# 仅首次：格式化（会清空该盘！）
+sudo mkfs.ext4 -L data /dev/sdb
+
+# 按 UUID 写入 fstab，避免设备名漂移
+sudo mkdir -p /data
+UUID=$(sudo blkid -s UUID -o value /dev/sdb)
+echo "UUID=$UUID  /data  ext4  defaults,noatime,nofail  0  2" | sudo tee -a /etc/fstab
+sudo mount -a
+df -h /data
+```
+<p>用 <code>nofail</code> 避免数据盘故障时系统卡在启动阶段；<code>noatime</code> 减少不必要的写入。挂载后把应用数据、Docker 数据目录、备份目录都放到 <code>/data</code> 下，例如 <code>/data/apps</code>、<code>/data/backup</code>。</p>
+
+<h2 id="network">7. 静态网络配置（物理机）</h2>
+<p>如果机房只给了静态 IP，需要在系统内配置。Ubuntu 使用 Netplan，示例：</p>
+```
+yaml /etc/netplan/01-static.yaml — 按实际网卡名与 IP 替换
+network:
+  version: 2
+  ethernets:
+    eno1:
+      addresses: [203.0.113.10/24]
+      routes:
+        - to: default
+          via: 203.0.113.1
+      nameservers:
+        addresses: [223.5.5.5, 119.29.29.29]
+```
+```
+bash 应用并验证
+sudo netplan apply
+ip -brief addr show
+ip route
+ping -c 3 223.5.5.5
+```
+<p>Debian 物理机通常用 <code>/etc/network/interfaces</code> 或 NetworkManager（<code>nmcli</code>）；Rocky 用 <code>nmcli</code> 配置。改网络时同样保留一个 Console/IPMI 会话，避免配错失联。</p>
+
+<h2 id="accept">8. 首次登录验收</h2>
+```
+bash 安装后 10 项检查
+cat /etc/os-release && uname -m
+timedatectl                      # 时区应为 Asia/Shanghai
+ip -brief addr && ip route
+df -h && lsblk
+free -h
+systemctl is-enabled sshd || systemctl is-enabled ssh
+sudo systemctl status ssh --no-pager | head -5
+sudo parted -l 2>/dev/null | head -20
+dmesg -T | grep -iE 'error|fail' | tail -10
+```
+<ul>
+  <li>确认 SSH 可用密钥登录（不是密码），且你当前用的就是普通用户 + sudo。</li>
+  <li>确认数据盘已自动挂载（重启一次验证 fstab 正确）。</li>
+  <li>确认时间、时区正确；NTP 同步正常（<code>timedatectl</code> 看 synchronized: yes）。</li>
+  <li>确认没有报错的硬盘或 RAID 降级（<code>cat /proc/mdstat</code> 或 RAID 卡工具）。</li>
+</ul>
+
+<h2 id="ai">9. 让 AI 指导安装（提示词）</h2>
+```
+text 交给 os-install Skill
+用 os-install Skill 指导我在一台托管物理机上安装 Debian 13：
+- 机器：2U，2×1TB NVMe，4×4TB SATA，硬件 RAID 卡，IPMI 可用；
+- 目标：系统盘 RAID1、数据盘 RAID10 挂载 /data、SSH 仅密钥登录；
+- 请按步骤输出：RAID 配置 → ISO 挂载 → 分区表 → 安装选项 → 首次登录验收命令。
+每步说明「预期结果」与「失败怎么排查」，涉及格式化的命令先让我确认磁盘设备名。
+```
+
+<h2 id="checklist">本章检查清单</h2>
+<ul class="check-list">
+  <li><strong>备份</strong>：重装/装机前已快照或备份，确认数据盘不会被误格式化。</li>
+  <li><strong>镜像</strong>：官方 ISO 且 SHA256 校验通过；云主机使用官方镜像。</li>
+  <li><strong>分区</strong>：<code>/</code> 40–80G、<code>/data</code> 独立挂载、fstab 用 UUID 且带 nofail。</li>
+  <li><strong>启动</strong>：UEFI + 来电自启；重启一次确认数据盘自动挂载。</li>
+  <li><strong>登录</strong>：OpenSSH 已装，密钥登录可用，普通用户可 sudo。</li>
+  <li><strong>网络</strong>：IP、网关、DNS、时间同步均正常，IPMI 默认密码已修改。</li>
+</ul>
+
+<p>系统装好了，下一章把它加固成能上生产的样子——<a href="/high-resource/skills/os-baseline/">OS 基础配置</a>。</p>

@@ -1,0 +1,53 @@
+# OPC 服务栈 · Caddy 2 站点配置模板（单文件多站点）
+#
+# 用法：
+#   sudo cp Caddyfile /etc/caddy/Caddyfile
+#   sudo systemctl reload caddy
+#   # 首次启动会自动为域名申请 Let's Encrypt 证书（需域名已解析到本机，80/443 公网可达）
+#
+# 与 skills/service-setup/templates/Caddyfile 的区别：这份面向宿主机直接安装的 Caddy，
+# 上游填 127.0.0.1:<端口>；容器版 Compose 里上游填服务名（app:3000）。
+
+# 全局选项
+{
+    email you@example.com      # 证书到期通知邮箱（建议改成真实邮箱）
+}
+
+# 静态站点
+example.com, www.example.com {
+    root * /srv/example
+    encode zstd gzip
+    file_server
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+
+    @hidden path /.env /.git/* *.bak *.old
+    respond @hidden 404
+}
+
+# 反向代理到本机应用
+app.example.com {
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        -Server
+    }
+
+    reverse_proxy 127.0.0.1:3000
+}
+
+# 受 basic_auth 保护的内部面板（如 Uptime Kuma）
+# 生成哈希：caddy hash-password --plaintext '你的强密码'
+status.example.com {
+    basic_auth {
+        admin $2a$14$请替换为caddy_hash-password生成的哈希
+    }
+    reverse_proxy 127.0.0.1:3001
+}

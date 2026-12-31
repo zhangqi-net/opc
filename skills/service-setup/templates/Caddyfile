@@ -1,0 +1,25 @@
+# Caddy 2 配置：自动申请与续期 HTTPS 证书、自动 HTTP → HTTPS 跳转。
+# 使用前把 app.example.com / status.example.com 换成你的真实域名（需已解析到本机，80/443 公网可达）。
+
+app.example.com {
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+
+    reverse_proxy app:3000
+}
+
+status.example.com {
+    # 生成哈希：docker run --rm caddy:2-alpine caddy hash-password --plaintext '你的强密码'
+    basic_auth {
+        admin $2a$14$请替换为caddy_hash-password生成的哈希
+    }
+
+    # Uptime Kuma 默认监听 3001；只通过带认证的反代暴露
+    reverse_proxy uptime-kuma:3001
+}

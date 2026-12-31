@@ -1,0 +1,122 @@
+---
+{
+  "navTitle": "上线合规检查清单",
+  "title": "上线合规与安全检查清单：41 项，六个阶段",
+  "order": 2,
+  "layout": "wide",
+  "summary": "从注册主体到持续运营的 41 项检查：主体与域名、备案与手续、主机与部署安全、数据与日志、合规与制度、运营与持续合规。勾选自动保存，可导出 / 导入 JSON 或打印。",
+  "tags": ["工具", "合规", "清单"]
+}
+---
+<p class="tool-intro">照着章节做，容易漏掉「上线之后 30 日内」「每年一次」这类时间点。这份清单把它们拆成 <strong>41 项可勾选的检查</strong>，分六个阶段；标注 <span class="ck-req">必做</span> 的是通常不可省的法律义务或安全底线，其余按业务形态取用。勾选进度只保存在本机浏览器，可导出 JSON 备份或迁移到另一台电脑。</p>
+
+<div class="ck-wrap" id="ck">
+  <div class="ck-main">
+    <section class="ck-group" data-group="A">
+      <h3><span class="ck-no">A</span>主体与域名<small data-gc="A">0 / 7</small></h3>
+      <label class="ck-item"><input type="checkbox" data-id="a1" data-req="1"><span class="ck-t"><span class="ck-req">必做</span>确定经营主体形式：一人有限公司 / 个体工商户 / 个人独资<small>三者责任边界、税负与合规成本不同；做订阅或面向企业客户，优先考虑一人有限公司。<a href="/opc/entity/">主体设立 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="a2" data-req="1"><span class="ck-t"><span class="ck-req">必做</span>完成工商注册并领取营业执照，核对经营范围与注册地址<small>新《公司法》要求认缴出资 5 年内实缴；注册地址要能接收工商与税务信函。<a href="/opc/entity/">主体设立 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="a3"><span class="ck-t">以公司名义持有域名，账号归属与注册信息与主体一致<small>避免个人账号代持导致后续备案、过户与融资尽调受阻。<a href="/low-resource/domain/">域名申请 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="a4" data-req="1"><span class="ck-t"><span class="ck-req">必做</span>域名完成实名认证<small>未实名或信息不一致会被注册局暂停解析（Serverhold），备案也无法通过。<a href="/low-resource/domain/">域名申请 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="a5"><span class="ck-t">开启域名转移锁（Transfer Lock）与注册商账号双因素认证<small>域名是被劫持、被转走的高价值资产，锁 + 2FA 是成本最低的防护。<a href="/low-resource/domain/">域名申请 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="a6"><span class="ck-t">登记域名与证书的到期日，设置自动续费与提前提醒<small>域名过期被抢注、证书过期导致全站报错，都是小团队最高频的线上事故。</small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="a7"><span class="ck-t">核对域名后缀已获工信部批复、可以备案<small>.com / .cn / .net 等常见后缀可用；部分新顶级域不支持备案。<a href="/low-resource/icp-filing/">备案流程 →</a></small></span></label>
+    </section>
+
+    <section class="ck-group" data-group="B">
+      <h3><span class="ck-no">B</span>备案与手续<small data-gc="B">0 / 8</small></h3>
+      <label class="ck-item"><input type="checkbox" data-id="b1" data-req="1"><span class="ck-t"><span class="ck-req">必做</span>通过境内服务器接入商提交 ICP 备案（主体 + 网站）<small>法定 20 个工作日内办结；备案期间网站不能对外访问。<a href="/low-resource/icp-filing/">备案流程 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="b2" data-req="1"><span class="ck-t"><span class="ck-req">必做</span>网站开通后 30 日内完成公安联网备案，取得公安备案号<small>全国互联网安全管理服务平台办理；逾期可被警告或罚款。<a href="/low-resource/icp-filing/">备案流程 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="b3" data-req="1"><span class="ck-t"><span class="ck-req">必做</span>首页底部展示 ICP 备案号，并链接到 beian.miit.gov.cn<small>备案号须与备案主体一致，换域名或换主体要变更备案。<a href="/low-resource/icp-filing/">页脚代码 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="b4" data-req="1"><span class="ck-t"><span class="ck-req">必做</span>网站底部展示公安备案号，并链接到全国互联网安全管理服务平台<small>与 ICP 备案号并列放在页脚，是检查时最先被看的两个元素。<a href="/low-resource/icp-filing/">页脚代码 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="b5"><span class="ck-t">上线 APP / 小程序前完成 APP 备案<small>工信部信管〔2023〕105 号；未备案不得提供访问，应用商店也会拦截。<a href="/low-resource/icp-filing/">APP 备案 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="b6"><span class="ck-t">判断是否涉及经营性 ICP / EDI 许可<small>在线收费会员、电商交易、平台撮合等经营性业务需办许可证，仅有偿提供信息也属经营性。<a href="/opc/compliance/">合规地图 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="b7"><span class="ck-t">涉及生成式 AI 服务：完成大模型备案或调用已备案模型的应用登记<small>自研模型走备案；仅调用第三方已备案模型 API，通常按属地网信办要求做应用登记。<a href="/opc/compliance/">AI 专项 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="b8"><span class="ck-t">涉及算法推荐 / 个性化推送：完成互联网信息服务算法备案<small>具有舆论属性或社会动员能力的算法推荐服务还需做安全评估。<a href="/opc/compliance/">AI 专项 →</a></small></span></label>
+    </section>
+
+    <section class="ck-group" data-group="C">
+      <h3><span class="ck-no">C</span>主机与部署安全<small data-gc="C">0 / 8</small></h3>
+      <label class="ck-item"><input type="checkbox" data-id="c1" data-req="1"><span class="ck-t"><span class="ck-req">必做</span>云账号开启 MFA，日常使用子账号 / RAM 角色，不用主账号 AK<small>AK 泄露是云上账单被刷爆的头号原因；主账号 AK 应当根本不创建。<a href="/low-resource/security/">安全基线 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="c2" data-req="1"><span class="ck-t"><span class="ck-req">必做</span>操作系统最小化安装并更新到最新安全补丁<small>Debian 12 / Ubuntu 22.04 LTS 起步；开启自动安全更新。<a href="/high-resource/skills/os-install/">系统安装 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="c3" data-req="1"><span class="ck-t"><span class="ck-req">必做</span>SSH 仅允许密钥登录，禁用 root 远程登录与密码认证<small>公网 22 端口每天都会被爆破；改端口只是降噪，密钥 + 禁 root 才是关键。<a href="/low-resource/security/">安全基线 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="c4" data-req="1"><span class="ck-t"><span class="ck-req">必做</span>双层防火墙：云安全组 + 主机防火墙，只放行 80/443 与运维白名单<small>数据库、Redis、管理后台不对公网暴露；需要时走 SSH 隧道。<a href="/low-resource/security/">安全基线 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="c5" data-req="1"><span class="ck-t"><span class="ck-req">必做</span>配置 HTTPS 证书与自动续期，开启 HTTP → HTTPS 跳转<small>免费证书 90 天有效，必须自动续期；同时补上 HSTS 更稳妥。<a href="/low-resource/website/">网站搭建 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="c6"><span class="ck-t">部署 fail2ban 等防爆破工具，限制登录失败次数<small>与密钥登录叠加，能把绝大多数自动化扫描挡在门外。<a href="/low-resource/security/">安全基线 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="c7"><span class="ck-t">容器与服务以非 root 运行，镜像来自可信源并固定版本标签<small>不要把 Docker socket 挂进业务容器；数据库不映射宿主机 0.0.0.0。<a href="/high-resource/skills/service-setup/">服务搭建 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="c8"><span class="ck-t">关闭不需要的服务与端口，管理后台加 IP 白名单或 VPN<small>暴露在公网的 Redis / MySQL / Docker API 通常在数小时内就会被扫到。<a href="/low-resource/database-cache/">数据库与缓存 →</a></small></span></label>
+    </section>
+
+    <section class="ck-group" data-group="D">
+      <h3><span class="ck-no">D</span>数据与日志<small data-gc="D">0 / 6</small></h3>
+      <label class="ck-item"><input type="checkbox" data-id="d1" data-req="1"><span class="ck-t"><span class="ck-req">必做</span>建立备份策略：数据库每日全量 + 增量，本地与异地各一份（3-2-1）<small>云盘快照不等于备份；被删库或勒索时，同账号快照可能一起没了。<a href="/low-resource/database-cache/">备份恢复 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="d2" data-req="1"><span class="ck-t"><span class="ck-req">必做</span>至少每季度做一次恢复演练并记录 RTO / RPO<small>没恢复过的备份等于没有备份；把恢复步骤写成脚本并定期跑。<a href="/low-resource/database-cache/">备份恢复 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="d3" data-req="1"><span class="ck-t"><span class="ck-req">必做</span>网络日志留存不少于 6 个月<small>《网络安全法》第 23 条明确要求；云厂商日志服务或本机 logrotate 都要保证留存期。<a href="/low-resource/security/">法定义务 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="d4"><span class="ck-t">开启登录与关键操作审计日志，集中收集并防篡改<small>至少记录谁在什么时间从哪里改了什么；保留原始日志并且限制删除权限。</small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="d5"><span class="ck-t">收集个人信息前做最小必要评估：传输加密（TLS）、敏感字段存储加密<small>只收集业务必需字段；手机号、身份证号等敏感信息加密存储并限制访问。<a href="/opc/compliance/">数据合规 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="d6"><span class="ck-t">配置监控告警：站点可用性、磁盘、内存、证书到期、备份失败<small>Uptime Kuma + 云监控即可覆盖；告警要有明确接收人和处置入口。<a href="/low-resource/database-cache/">监控 →</a></small></span></label>
+    </section>
+
+    <section class="ck-group" data-group="E">
+      <h3><span class="ck-no">E</span>合规与制度<small data-gc="E">0 / 7</small></h3>
+      <label class="ck-item"><input type="checkbox" data-id="e1" data-req="1"><span class="ck-t"><span class="ck-req">必做</span>发布隐私政策与用户协议，明示收集信息的目的、方式、范围与联系方式<small>有登录、表单、Cookies、统计分析的网站都需要；放在页脚可访问位置。<a href="/opc/ip-contract/">合同与协议 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="e2"><span class="ck-t">建立个人信息保护制度：告知同意、敏感信息单独同意、对外提供需单独同意<small>《个人信息保护法》与《网络数据安全管理条例》（2025-01-01 施行）均有明确要求。<a href="/opc/compliance/">合规地图 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="e3"><span class="ck-t">判断是否需要指定个人信息保护负责人、开展合规审计<small>处理超过 1000 万人个人信息的，每两年至少一次合规审计（2025-05-01 起施行）。<a href="/opc/compliance/">合规地图 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="e4"><span class="ck-t">AI 生成内容按规定添加显式 / 隐式标识，不删除、篡改、伪造标识<small>《人工智能生成合成内容标识办法》自 2025-09-01 施行；用户协议中也要写清。<a href="/opc/compliance/">AI 专项 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="e5"><span class="ck-t">制定网络安全事件应急预案并每年演练，发生事件立即处置并按规定报告<small>《网络安全法》第 27 条要求制定预案；报告路径与联系人要写在一页纸上。<a href="/opc/growth-risk/">应急预案 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="e6"><span class="ck-t">判断等保义务：一般系统建议至少等保二级备案与测评，涉及重要数据按三级以上<small>等保 2.0 下二级也是法定要求；面向政务、金融、医疗客户时通常被写入招标条件。<a href="/low-resource/security/">等保说明 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="e7"><span class="ck-t">确认数据不出境；确有出境需求时完成安全评估、标准合同备案或认证<small>使用境外 SaaS、境外 CDN、境外 AI API 都可能构成数据出境，需逐项核对。<a href="/opc/compliance/">数据出境 →</a></small></span></label>
+    </section>
+
+    <section class="ck-group" data-group="F">
+      <h3><span class="ck-no">F</span>运营与持续合规<small data-gc="F">0 / 5</small></h3>
+      <label class="ck-item"><input type="checkbox" data-id="f1" data-req="1"><span class="ck-t"><span class="ck-req">必做</span>启用对公账户与合规收款通道，个人收款码不用于经营性收款<small>微信支付 / 支付宝商户需营业执照与对公账户；个人码长期大额收款有税务与风控风险。<a href="/opc/payment-tax/">收款与税务 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="f2"><span class="ck-t">完成税务报到与票种核定，按周期申报，了解小规模纳税人优惠<small>月销售额 10 万元以下免征增值税等政策需按当期公告确认；按时零申报也别漏。<a href="/opc/payment-tax/">收款与税务 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="f3"><span class="ck-t">订阅类业务明示自动续费规则：扣款前提醒、随时可取消、不默认勾选<small>《消费者权益保护法实施条例》与平台规则都要求显著提示；取消入口要好找。<a href="/opc/payment-tax/">订阅合规 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="f4"><span class="ck-t">盘点开源组件许可证与商用条款，保留第三方清单<small>GPL / AGPL 对分发有传染性；字体、图标、图片素材同样要核对授权。<a href="/opc/ip-contract/">开源合规 →</a></small></span></label>
+      <label class="ck-item"><input type="checkbox" data-id="f5"><span class="ck-t">每季度复核云账单、续费项与备份状态，对照成本计算器更新路线决策<small>续费价往往高于首购价；把「是否转自托管」当成每季度一次的常规复盘。<a href="/high-resource/cost-accounting/">成本核算 →</a></small></span></label>
+    </section>
+  </div>
+
+  <aside class="ck-side">
+    <div class="ck-pct" id="ck-pct">0%<small>完成度</small></div>
+    <p>进度自动保存在本机浏览器，不上传任何数据。上线前请确认所有「必做」项已完成。</p>
+    <div class="ck-progress"><i id="ck-bar"></i></div>
+    <div class="ck-stats">
+      <div class="ck-stat"><b id="ck-done">0</b>已完成</div>
+      <div class="ck-stat"><b id="ck-req-left">17</b>必做未完成</div>
+      <div class="ck-stat"><b id="ck-total">41</b>总检查项</div>
+      <div class="ck-stat"><b id="ck-group-done">0/6</b>已完成组</div>
+    </div>
+    <div class="calc-actions">
+      <button class="btn btn-primary btn-sm" type="button" id="ck-export">导出进度</button>
+      <button class="btn btn-ghost btn-sm" type="button" id="ck-import-btn">导入进度</button>
+      <button class="btn btn-ghost btn-sm" type="button" id="ck-print">打印</button>
+      <button class="btn btn-ghost btn-sm" type="button" id="ck-clear">清空</button>
+    </div>
+    <input type="file" id="ck-import" accept="application/json,.json" hidden>
+    <p class="ck-tip" id="ck-msg" role="status" aria-live="polite"></p>
+  </aside>
+</div>
+
+<h2 style="margin:44px 0 12px;font:700 24px/1.3 var(--serif)">使用说明</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>动作</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>勾选与保存</td><td>每次勾选立即写入浏览器 localStorage；换电脑或清浏览器数据前请先「导出进度」。</td></tr>
+      <tr><td>导出 / 导入</td><td>导出为 JSON 文件（含版本号、时间与已勾选项 id），在另一台设备上点击「导入进度」即可恢复。</td></tr>
+      <tr><td>打印</td><td>调起浏览器打印，自动隐藏导航、侧栏与按钮，只保留清单正文。</td></tr>
+      <tr><td>必做标记</td><td><span class="ck-req">必做</span> 表示通常不可省的法定义务或安全底线；业务特殊时可自行判断，但请记录理由。</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="callout warn" style="margin-top:26px">
+  <span class="callout-k">不构成法律意见</span>
+  <p>清单依据截至 2026 年初公开的《网络安全法》（2026-01-01 施行的修订版）、《数据安全法》、《个人信息保护法》、《网络数据安全管理条例》等法规整理，仅作一般性信息参考，不构成法律意见。具体适用请以主管部门最新规定为准，重大业务上线前建议咨询执业律师。</p>
+</div>
+
+<p style="margin-top:22px;font-size:14px;color:var(--muted)">相关章节：<a href="/opc/">OPC 全景</a> · <a href="/opc/compliance/">合规地图</a> · <a href="/low-resource/security/">安全指引</a> · <a href="/tools/cost-calculator/">成本计算器</a></p>
+
+<script src="/assets/js/checklist.js" defer></script>

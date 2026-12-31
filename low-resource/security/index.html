@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安全指引：一个人的安全基线 · OPC 基建指引</title>
+<meta name="description" content="账号、网络、主机、应用、数据、合规六层基线；SSH 加固、防火墙、自动更新、3-2-1 备份、攻击处置流程，以及《网络安全法》下的法定义务。">
+<meta name="author" content="OPC 基建指引">
+<meta name="theme-color" content="#15140F" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2EEE4" media="(prefers-color-scheme: light)">
+<meta property="og:title" content="安全指引：一个人的安全基线 · OPC 基建指引">
+<meta property="og:description" content="账号、网络、主机、应用、数据、合规六层基线；SSH 加固、防火墙、自动更新、3-2-1 备份、攻击处置流程，以及《网络安全法》下的法定义务。">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://zhangqi-net.github.io/opc/low-resource/security/">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<script>(function(){try{var t=localStorage.getItem('opc-theme');if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body class="page-chapter" data-root="../../" data-section="low-resource" data-slug="security" data-pagefind-meta="url:low-resource/security/">
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../../" aria-label="OPC 基建指引 首页">
+      <span class="brand-mark" aria-hidden="true"><span>OPC</span></span>
+      <span class="brand-text"><strong>基建指引</strong><small>INFRA HANDBOOK</small></span>
+    </a>
+    <nav class="topnav" aria-label="主导航">
+      <a href="../../low-resource/" class="is-active" aria-current="true">低资源起步</a><a href="../../high-resource/">高资源自托管</a><a href="../../opc/">OPC 创业清单</a><a href="../../tools/">工具与清单</a>
+      <a href="../../about/">关于</a>
+    </nav>
+    <div class="topbar-act">
+      <button class="icon-btn search-btn" type="button" data-search-open aria-label="站内搜索" title="搜索（⌘K / Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="search-hint">搜索</span><kbd>⌘K</kbd>
+      </button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="切换明暗主题" title="切换主题">
+        <svg class="ico-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg><svg class="ico-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <a class="icon-btn" href="https://github.com/zhangqi-net/opc" target="_blank" rel="noopener" aria-label="GitHub 仓库" title="GitHub 仓库"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12.3c0 5.2 3.3 9.6 7.9 11.2.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0C17.6 4.2 18.6 4.5 18.6 4.5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.7 5.6-5.3 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6a11.6 11.6 0 0 0 7.9-11.2A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+    </div>
+  </div>
+</header>
+<div class="readbar" aria-hidden="true"></div>
+<main id="main">
+  <div class="chapter-layout">
+    <aside class="side" aria-label="本章导航">
+  <div class="side-head">
+    <span class="side-badge">01</span>
+    <div><strong>低资源起步</strong><small>CLOUD FIRST</small></div>
+  </div>
+  <nav class="side-nav"><a class="side-link" href="../../low-resource/"><span class="side-no">00</span><span class="side-t">导读</span></a><a class="side-link" href="../../low-resource/domain/"><span class="side-no">01</span><span class="side-t">域名申请</span></a><a class="side-link" href="../../low-resource/icp-filing/"><span class="side-no">02</span><span class="side-t">ICP 与公安备案</span></a><a class="side-link" href="../../low-resource/cloud-host/"><span class="side-no">03</span><span class="side-t">云主机购买</span></a><a class="side-link" href="../../low-resource/website/"><span class="side-no">04</span><span class="side-t">网站搭建</span></a><a class="side-link is-active" href="../../low-resource/security/" aria-current="page"><span class="side-no">05</span><span class="side-t">安全指引</span></a><a class="side-link" href="../../low-resource/database-cache/"><span class="side-no">06</span><span class="side-t">数据库与缓存</span></a></nav>
+  <div class="side-foot">
+    <a href="../../tools/cost-calculator/">成本计算器 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a href="../../tools/checklist/">上线检查清单 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</aside>
+    <article class="article">
+      <nav class="crumbs" aria-label="面包屑"><a href="../../">首页</a><span>/</span><a href="../../low-resource/">低资源起步</a><span>/</span><span>第 05 章</span></nav>
+      <header class="article-head">
+  <p class="kicker">CHAPTER 05 · CLOUD FIRST</p>
+  <h1>安全指引：一个人的安全基线</h1>
+  <p class="lede">账号、网络、主机、应用、数据、合规六层基线；SSH 加固、防火墙、自动更新、3-2-1 备份、攻击处置流程，以及《网络安全法》下的法定义务。</p>
+  <div class="meta"><span>约 8 分钟</span><span>更新 2026-12-31</span><span class="tag">安全基线</span><span class="tag">网络安全法</span><span class="tag">等保</span><span class="tag">备份</span></div>
+</header>
+      <details class="mob-toc"><summary>本页目录 · 8 节</summary><ul><li class="toc-lv2"><a href="#baseline">1. 六层基线总览</a></li><li class="toc-lv2"><a href="#ssh">2. 主机加固：从 SSH 开始</a></li><li class="toc-lv2"><a href="#firewall">3. 防火墙：默认拒绝，按需放行</a></li><li class="toc-lv2"><a href="#account">4. 账号与密钥安全</a></li><li class="toc-lv2"><a href="#backup">5. 数据备份：3-2-1 与恢复演练</a></li><li class="toc-lv2"><a href="#attacks">6. 常见攻击与处置</a></li><li class="toc-lv3"><a href="#incident">被入侵后的处置顺序</a></li><li class="toc-lv2"><a href="#law">7. 法定义务：把合规翻译成技术动作</a></li><li class="toc-lv2"><a href="#checklist">本章检查清单</a></li></ul></details>
+      <div class="prose">
+<p class="lede">一个人做 OPC，最怕的不是被高级黑客盯上，而是<strong>三个低级错误</strong>：SSH 允许密码登录、数据库端口对公网敞开、备份只在同一台机器上。云主机暴露在公网的那一刻起，扫描器每隔几分钟就会来敲门。把下面的基线一次做对，能挡掉绝大多数事故。</p>
+
+<div class="factgrid">
+  <div class="fact"><b>6 个月</b><span>网络日志最低留存期限</span></div>
+  <div class="fact"><b>¥1–5 万</b><span>不履行安全义务的起罚区间（一般情形）</span></div>
+  <div class="fact"><b>最高 50 万</b><span>拒不改正或造成危害后果</span></div>
+  <div class="fact"><b>3-2-1</b><span>备份原则：3 份副本 / 2 种介质 / 1 份异地</span></div>
+</div>
+
+<h2 id="baseline">1. 六层基线总览</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>层次</th><th>最低必做动作</th><th>本章位置</th></tr></thead>
+    <tbody>
+      <tr><td>账号层</td><td>云账号开 MFA；日常用子账号；SSH 仅密钥登录、禁 root；删除闲置账号</td><td><a href="#ssh">§2</a> · <a href="#account">§4</a></td></tr>
+      <tr><td>网络层</td><td>安全组 / 防火墙默认拒绝；只开 22（限源 IP）、80、443；数据库与缓存不暴露公网</td><td><a href="#firewall">§3</a></td></tr>
+      <tr><td>主机层</td><td>系统自动更新；fail2ban；只装必要软件；Docker 端口绑定 127.0.0.1</td><td><a href="#ssh">§2</a> · <a href="#attacks">§5</a></td></tr>
+      <tr><td>应用层</td><td>HTTPS 强制；安全响应头；隐藏版本号；管理后台加限流与二次验证；依赖及时更新</td><td><a href="../../low-resource/website/#nginx">网站搭建 §3</a></td></tr>
+      <tr><td>数据层</td><td>3-2-1 备份；备份加密；每季度实际恢复演练；敏感字段脱敏或加密存储</td><td><a href="#backup">§6</a></td></tr>
+      <tr><td>合规层</td><td>日志留存 ≥ 6 个月；网络安全负责人与制度；应急预案；等保定级与备案；事件报告</td><td><a href="#law">§7</a></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="ssh">2. 主机加固：从 SSH 开始</h2>
+<p>先创建一个日常使用的普通用户，把公钥放进去，确认能用它 <code>sudo</code> 登录后，再关闭 root 登录与密码登录。</p>
+<div class="code" data-lang="bash"><span class="code-title">在服务器上创建 deploy 用户（用 root 或已有 sudo 用户执行）</span><pre><code>sudo adduser deploy
+sudo usermod -aG sudo deploy
+sudo mkdir -p /home/deploy/.ssh &amp;&amp; sudo chmod 700 /home/deploy/.ssh
+# 在本地把公钥拷过去（替代手工编辑 authorized_keys）
+ssh-copy-id -i ~/.ssh/id_ed25519.pub deploy@&lt;服务器IP&gt;</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<div class="code" data-lang="text"><pre><code>ssh /etc/ssh/sshd_config.d/99-hardening.conf — 只允许密钥登录
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+MaxAuthTries 3
+LoginGraceTime 20
+AllowUsers deploy
+ClientAliveInterval 300
+ClientAliveCountMax 2</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<div class="code" data-lang="bash"><span class="code-title">校验配置并重载（务必保留当前已登录会话！）</span><pre><code>sudo sshd -t &amp;&amp; sudo systemctl reload ssh
+# 另外新开一个终端验证：ssh deploy@&lt;IP&gt; 能登录，再关闭旧会话</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<div class="callout warn">
+  <span class="callout-k">别把自己锁在门外</span>
+  <p>修改 SSH 配置或防火墙前，<strong>永远保留一个已登录的终端</strong>，并另开窗口验证新配置能登录。<code>sshd -t</code> 只校验语法，不校验密钥是否放对。云厂商控制台一般提供 VNC / 远程连接救援，提前确认入口在哪。</p>
+</div>
+
+<h2 id="firewall">3. 防火墙：默认拒绝，按需放行</h2>
+<div class="code" data-lang="bash"><span class="code-title">ufw 基础规则（Debian / Ubuntu）</span><pre><code>sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw allow from &lt;你的固定IP&gt; to any port 22 proto tcp
+sudo ufw enable
+sudo ufw status verbose</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<div class="code" data-lang="bash"><span class="code-title">安装 fail2ban 与自动安全更新</span><pre><code>sudo apt install -y fail2ban unattended-upgrades
+sudo systemctl enable --now fail2ban
+sudo dpkg-reconfigure -plow unattended-upgrades   # 选择自动安装安全更新</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<div class="callout warn">
+  <span class="callout-k">Docker 会绕过 ufw</span>
+  <p>Docker 默认直接写 iptables 规则，<code>ports: "6379:6379"</code> 即使 ufw 拒绝也会被公网访问。正确做法：<strong>不要给数据库/缓存映射端口</strong>，只在同一个 Compose 网络内用服务名互访；必须映射时写成 <code>127.0.0.1:6379:6379</code>。云安全组这一层同样要收口。</p>
+</div>
+
+<h2 id="account">4. 账号与密钥安全</h2>
+<div class="card-grid">
+  <div class="card"><span class="card-k">云账号</span><h4>主账号只用于财务，日常用子账号</h4><p>主账号开启 MFA（虚拟 MFA 或硬件密钥），日常操作创建 RAM 子用户并授予最小权限；绝不把主账号 AccessKey 写进代码或配置文件。</p></div>
+  <div class="card"><span class="card-k">密钥管理</span><h4>AccessKey 定期轮换，泄露立即禁用</h4><p>用环境变量或密钥管理服务注入密钥；<code>.env</code> 加进 <code>.gitignore</code>；代码仓库开启推送保护。发现密钥进过 git 历史，立刻轮换，而不是只删文件。</p></div>
+  <div class="card"><span class="card-k">登录告警</span><h4>打开异地登录与异常操作通知</h4><p>云厂商控制台的登录保护、操作审计（ActionTrail / CloudAudit）建议开启，至少把「异地登录」「创建 AccessKey」「修改安全组」推送到手机。</p></div>
+  <div class="card"><span class="card-k">依赖账号</span><h4>每个服务独立密码</h4><p>用密码管理器生成 16 位以上随机密码；注册商、云平台、GitHub、支付商户号这些「钱袋子」账号必须单独且开 MFA。</p></div>
+</div>
+
+<h2 id="backup">5. 数据备份：3-2-1 与恢复演练</h2>
+<ol class="steps">
+  <li><strong>3 份副本</strong><p>生产数据 1 份 + 本地/同账号备份 1 份 + 异地备份 1 份。至少一份不能从生产环境直接删除或加密。</p></li>
+  <li><strong>2 种介质 / 位置</strong><p>例如：云主机本地定时导出 + 对象存储（不同地域或不同账号）。快照只是其中一种，<strong>快照 ≠ 备份</strong>。</p></li>
+  <li><strong>1 份异地（离线优先）</strong><p>把每日备份上传到对象存储，开启版本控制与合规保留；更高要求可用「备份账号只允许写入、不允许删除」的权限设计防勒索。</p></li>
+  <li><strong>加密与保留策略</strong><p>备份文件用 age / gpg 加密后再上传；保留 7 份日备 + 4 份周备，明确过期清理规则。</p></li>
+  <li><strong>恢复演练</strong><p>每季度挑一个备份，在临时机器上真实恢复一次并校验数据。<strong>没演练过的备份，不能算备份。</strong></p></li>
+</ol>
+<div class="code" data-lang="bash"><span class="code-title">数据库备份示例：导出 → 加密 → 上传对象存储（每天 03:30）</span><pre><code>0 3 * * * pg_dump -Fc appdb | age -r age1yourpublickey &gt; /data/backup/appdb-$(date +\%F).dump.age &amp;&amp; rclone copy /data/backup/ oss:opc-backup/db/ &amp;&amp; find /data/backup -name '*.age' -mtime +14 -delete</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<p>没有安装 <code>age</code>/<code>rclone</code> 的话，也可以先用对象存储 CLI（如 ossutil、coscli）做上传；核心是「定时 + 异地 + 加密 + 保留 + 能恢复」。第 6 章会给出完整的数据库备份与恢复命令。</p>
+
+<h2 id="attacks">6. 常见攻击与处置</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>攻击 / 事故</th><th>典型特征</th><th>怎么防</th></tr></thead>
+    <tbody>
+      <tr><td>Redis / 数据库未授权访问</td><td>CPU 突然 100%、出现陌生进程、<code>authorized_keys</code> 被改</td><td>不暴露端口 + 强密码 + 绑定内网 + 禁用危险命令</td></tr>
+      <tr><td>SSH 暴力破解</td><td>auth.log 大量 Failed password</td><td>禁密码登录 + 仅密钥 + 限源 IP + fail2ban</td></tr>
+      <tr><td>Web 漏洞（插件、上传、注入）</td><td>异常请求日志、陌生文件、页面被篡改</td><td>及时更新 + 最小权限 + WAF + 后台限流 + 文件只读挂载</td></tr>
+      <tr><td>CC / DDoS</td><td>带宽打满、源站 502/超时</td><td>云厂商 DDoS 基础防护 + CDN/WAF + 限流 + 静态化；大流量高防需评估成本</td></tr>
+      <tr><td>勒索 / 删库</td><td>数据被加密、出现勒索信</td><td>离线异地备份 + 最小权限 + 不共用一个密钥 + 及时补丁</td></tr>
+    </tbody>
+  </table>
+</div>
+<h3 id="incident">被入侵后的处置顺序</h3>
+<ol class="steps">
+  <li><strong>隔离</strong><p>立刻改安全组/防火墙，切断攻击者访问（保留一个干净的运维通道）；拔掉对外端口，不要急着删文件。</p></li>
+  <li><strong>取证</strong><p>给主机打快照，导出登录日志、Web 访问日志、进程与网络连接记录、定时任务（<code>crontab -l</code>、<code>/etc/cron*</code>）。</p></li>
+  <li><strong>定位入口并修复</strong><p>常见入口：弱密码、未授权 Redis、过期插件、泄露的 AccessKey、被投毒的依赖。修复后<strong>轮换所有凭据</strong>（系统密码、数据库密码、API Key、云 AK）。</p></li>
+  <li><strong>清理与恢复</strong><p>能重装就重装：用干净镜像 + 基线脚本重建，从备份恢复数据并校验完整性。只删可疑文件通常清不干净。</p></li>
+  <li><strong>复盘与报告</strong><p>记录时间线与根因，补上缺失的监控与告警。涉及个人信息泄露的，按《个人信息保护法》立即采取补救措施并通知个人、向监管部门报告。</p></li>
+</ol>
+
+<h2 id="law">7. 法定义务：把合规翻译成技术动作</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>《网络安全法》义务（2026 年 1 月 1 日施行的修订版）</th><th>对应技术 / 管理动作</th></tr></thead>
+    <tbody>
+      <tr><td>第 23 条：落实网络安全等级保护制度——制定内部安全管理制度与操作规程，确定网络安全负责人</td><td>写一页《网络安全管理制度》，明确负责人（可以就是你本人）；按等保要求做定级</td></tr>
+      <tr><td>第 23 条：防范病毒、网络攻击、网络侵入等技术措施</td><td>防火墙 / 安全组、fail2ban、WAF、自动安全更新、最小端口暴露</td></tr>
+      <tr><td>第 23 条：监测、记录网络运行状态与安全事件，<strong>留存相关网络日志不少于 6 个月</strong></td><td>开启 Nginx 访问日志与系统日志持久化（journald 落盘）；配置日志轮转，保留 ≥ 180 天；不要记录密码等敏感信息</td></tr>
+      <tr><td>第 23 条：数据分类、重要数据备份和加密</td><td>3-2-1 备份、备份加密、敏感字段加密或脱敏</td></tr>
+      <tr><td>第 27 条：制定网络安全事件应急预案，及时处置并按规定报告</td><td>一页纸应急预案（联系人、隔离步骤、恢复流程、上报渠道），每半年演练一次</td></tr>
+      <tr><td>第 61 条：不履行第 23、27 条义务的罚则</td><td>责令改正、警告，可处 1–5 万元罚款；拒不改正或造成危害后果的，5–50 万元，直接责任人 1–10 万元；造成大量数据泄露等严重后果的，最高可至 1000 万元</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="callout law">
+  <span class="callout-k">关于等级保护（等保 2.0）</span>
+  <p>一般的企业官网、博客、内部工具可自评为一级或二级；涉及大量个人信息或重要业务系统的通常定为二级及以上。二级及以上系统需按属地公安机关网安部门要求完成定级备案；三级及以上系统须每年开展等级测评。<strong>具体定级与备案要求各地有差异，请以属地公安网安部门口径为准。</strong>OPC 起步阶段，先把「制度 + 负责人 + 日志留存 + 备份 + 应急预案」这五件套做实，成本低、收益高。</p>
+</div>
+<div class="callout tip">
+  <span class="callout-k">日志留存怎么落地</span>
+  <p>确认系统日志持久化到磁盘：<code>sudo mkdir -p /var/log/journal &amp;&amp; sudo systemctl restart systemd-journald</code>；在 <code>/etc/systemd/journald.conf</code> 设置 <code>Storage=persistent</code> 与 <code>SystemMaxUse=2G</code>。Nginx 访问日志默认写入 <code>/var/log/nginx/</code>，用 logrotate 按月切割、保留 6 个月以上。日志量很小，别为了省磁盘删日志——这是法定义务。</p>
+</div>
+
+<h2 id="checklist">本章检查清单</h2>
+<ul class="check-list">
+  <li><strong>SSH</strong>：禁 root、禁密码、仅密钥、允许用户白名单；已用新会话验证过。</li>
+  <li><strong>网络</strong>：安全组与 ufw 都只放行 22（限源 IP）/ 80 / 443；数据库、缓存、应用端口未暴露公网；Docker 端口绑定 127.0.0.1。</li>
+  <li><strong>更新</strong>：自动安全更新已启用；fail2ban 运行中。</li>
+  <li><strong>账号</strong>：云账号 MFA、子账号最小权限、AK 已轮换且不在代码里。</li>
+  <li><strong>备份</strong>：3-2-1 已落地、加密、保留策略明确，且最近一次恢复演练成功。</li>
+  <li><strong>日志</strong>：journald 持久化、Nginx 日志保留 ≥ 6 个月。</li>
+  <li><strong>制度</strong>：已指定网络安全负责人，写有应急预案，知道事件报告渠道。</li>
+</ul>
+
+<p>最后一章补齐数据层——<a href="../../low-resource/database-cache/">第 6 章：数据库与缓存配置</a>。也可以用<a href="../../tools/checklist/">上线检查清单</a>把本章内容逐项打勾。</p>
+      </div>
+      <div class="article-foot"><a href="https://github.com/zhangqi-net/opc/edit/main/src/pages/low-resource/security.html" target="_blank" rel="noopener">发现错误或过时内容？在 GitHub 编辑本页 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div>
+      <nav class="pager" aria-label="章节翻页"><a class="pager-link is-prev" href="../../low-resource/website/"><span class="pager-k">← 上一篇</span><strong>网站搭建</strong></a><a class="pager-link is-next" href="../../low-resource/database-cache/"><span class="pager-k">下一篇 →</span><strong>数据库与缓存</strong></a></nav>
+    </article>
+    <aside class="toc" aria-label="本页目录"><p class="toc-title">ON THIS PAGE</p><ul><li class="toc-lv2"><a href="#baseline">1. 六层基线总览</a></li><li class="toc-lv2"><a href="#ssh">2. 主机加固：从 SSH 开始</a></li><li class="toc-lv2"><a href="#firewall">3. 防火墙：默认拒绝，按需放行</a></li><li class="toc-lv2"><a href="#account">4. 账号与密钥安全</a></li><li class="toc-lv2"><a href="#backup">5. 数据备份：3-2-1 与恢复演练</a></li><li class="toc-lv2"><a href="#attacks">6. 常见攻击与处置</a></li><li class="toc-lv3"><a href="#incident">被入侵后的处置顺序</a></li><li class="toc-lv2"><a href="#law">7. 法定义务：把合规翻译成技术动作</a></li><li class="toc-lv2"><a href="#checklist">本章检查清单</a></li></ul></aside>
+  </div>
+</main>
+<footer class="footer">
+  <div class="footer-in">
+    <div class="foot-brand">
+      <span class="brand-mark" aria-hidden="true"><span>OPC</span></span>
+      <p class="foot-title">OPC 基建指引</p>
+      <p class="foot-desc">一人公司的 IT 基础设施手册。写给一个人的全栈基建：从域名备案到托管物理机，从合规底线到 AI 运维。</p>
+      <p class="foot-meta"><a href="https://github.com/zhangqi-net/opc" target="_blank" rel="noopener">GitHub · zhangqi-net/opc <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></p>
+    </div>
+    <div class="foot-col"><h4>低资源起步</h4><a href="../../low-resource/">官网、博客、小工具、MVP —— 一年几百块把站点合法地跑起来</a></div><div class="foot-col"><h4>高资源自托管</h4><a href="../../high-resource/">大带宽、大存储、GPU 与持续高负载 —— 算清账，再决定要不要上金属</a></div><div class="foot-col"><h4>OPC 创业清单</h4><a href="../../opc/">基建之外，一人公司还要搞定主体、合规、收款、合同和获客</a></div><div class="foot-col"><h4>工具与清单</h4><a href="../../tools/">两个可以直接用的交互工具：算账，和检查有没有漏项</a></div>
+    <div class="foot-col"><h4>关于</h4>
+      <a href="../../about/">关于本站与免责声明</a>
+      <a href="../../tools/cost-calculator/">云资源成本计算器</a>
+      <a href="../../tools/checklist/">上线合规检查清单</a>
+      <a href="https://github.com/zhangqi-net/opc/tree/main/skills" target="_blank" rel="noopener">AI 运维 Skill 包 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 OPC 基建指引 · 内容 CC BY-NC-SA 4.0 · 代码 MIT · 更新于 2026-12-31</span>
+    <span>仅供信息参考，不构成法律意见；法规与价格以主管部门和厂商最新公布为准。</span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="search-row">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="search-input" type="search" placeholder="搜索：备案、云主机、等保、Docker、商标…" autocomplete="off" spellcheck="false">
+      <kbd>ESC</kbd>
+    </div>
+    <div class="search-body" id="search-results">
+      <p class="search-empty">输入关键词开始搜索。支持标题、摘要、标签与正文。</p>
+    </div>
+    <div class="search-tip">回车打开第一条 · ↑↓ 选择 · <span>共 <b id="search-count">0</b> 篇内容</span></div>
+  </div>
+</div>
+<script src="../../assets/js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,286 @@
+---
+{
+  "navTitle": "服务搭建",
+  "title": "服务搭建：一份 Compose 起全栈",
+  "order": 7,
+  "summary": "用 Docker Compose + Caddy 起一个可复现的全栈：自动 HTTPS、应用、PostgreSQL、Redis、Uptime Kuma；附自动备份、升级回滚、systemd 托管与上线验收清单。",
+  "tags": ["Skill", "Docker Compose", "Caddy", "部署"]
+}
+---
+<p class="lede">服务搭建追求的不是「高级」，而是<strong>可复现</strong>：同一份 Compose 文件，换一台机器十分钟能拉起同样的环境；出问题能回到上一个版本；备份可以一条命令完成。这一章给出一套经过取舍的最小全栈模板，四个组件覆盖了大多数 OPC 服务端需求。</p>
+
+<div class="callout note">
+  <span class="callout-k">对应 Skill 与模板</span>
+  <p>仓库路径：<code>skills/service-setup/SKILL.md</code>；模板：<code>skills/service-setup/templates/docker-compose.yml</code>、<code>Caddyfile</code>；脚本：<code>skills/service-setup/scripts/backup.sh</code>。</p>
+</div>
+
+<h2 id="why">1. 为什么是这套组合</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>组件</th><th>选择</th><th>理由</th></tr></thead>
+    <tbody>
+      <tr><td>反向代理</td><td><strong>Caddy 2</strong></td><td>配置 3 行起步、自动申请与续期 HTTPS 证书、自动 HTTP→HTTPS；比 Nginx + certbot 少维护两样东西</td></tr>
+      <tr><td>运行时</td><td><strong>Docker Compose</strong></td><td>声明式、可复现、升级即换镜像；单机足够跑 5–10 个服务</td></tr>
+      <tr><td>数据库</td><td><strong>PostgreSQL 16</strong></td><td>功能全、备份简单（<code>pg_dump</code>）；小项目用 16-alpine 镜像足够</td></tr>
+      <tr><td>缓存</td><td><strong>Redis 7</strong></td><td>缓存、会话、限流、轻队列（见<a href="/low-resource/database-cache/#redis">低资源 §4</a>）</td></tr>
+      <tr><td>监控</td><td><strong>Uptime Kuma</strong></td><td>自托管拨测，支持 HTTP / 端口 / 证书到期，告警可推送邮件、企业微信、Telegram 等</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>如果你更熟悉 Nginx，把 Caddy 换回 Nginx + certbot 完全没问题——模板结构不变，只是代理层换实现。</p>
+
+<h2 id="layout">2. 目录结构</h2>
+```
+text /opt/stacks/app/
+├── docker-compose.yml      # 服务编排（进 git）
+├── Caddyfile               # 反向代理配置（进 git）
+├── .env                    # 密码等机密（chmod 600，不进 git）
+├── .env.example            # 变量说明（进 git）
+└── README.md               # 服务说明、域名、备份与恢复步骤
+```
+<p>整个目录用 git 管理，<code>.gitignore</code> 写入 <code>.env</code>。<code>/data</code> 下放数据卷与备份：<code>/data/backup</code> 存备份文件，随后同步到对象存储。</p>
+
+<h2 id="compose">3. docker-compose.yml</h2>
+```
+yaml /opt/stacks/app/docker-compose.yml
+name: app
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"        # HTTP/3
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+  app:
+    image: ghcr.io/yourname/app:1.0.0     # 固定版本 tag，不要用 latest
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://app:${DB_PASSWORD}@postgres:5432/appdb
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: appdb
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?请在 .env 中设置 DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d appdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?请在 .env 中设置 REDIS_PASSWORD}
+    command:
+      - redis-server
+      - --requirepass
+      - ${REDIS_PASSWORD}
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - allkeys-lru
+      - --appendonly
+      - "yes"
+    volumes:
+      - redisdata:/data
+
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    restart: unless-stopped
+    volumes:
+      - kuma:/app/data
+
+volumes:
+  caddy_data:
+  caddy_config:
+  pgdata:
+  redisdata:
+  kuma:
+```
+<div class="callout tip">
+  <span class="callout-k">注意端口</span>
+  <p>这份编排里只有 Caddy 映射了宿主端口，PostgreSQL、Redis、Uptime Kuma <strong>只在内部网络可达</strong>——公网根本连不上，也就没有「忘了改密码被挖矿」的机会。需要从宿主机调试数据库时用 <code>docker compose exec postgres psql -U app</code>，不要为此把 5432 开到公网。</p>
+</div>
+
+<h2 id="caddy">4. Caddyfile 与 .env</h2>
+```
+caddy /opt/stacks/app/Caddyfile
+app.example.com {
+    encode zstd gzip
+    reverse_proxy app:3000
+}
+
+status.example.com {
+    basic_auth {
+        admin $2a$14$请替换为 caddy hash-password 生成的哈希
+    }
+    reverse_proxy uptime-kuma:3001
+}
+```
+```
+bash 生成 Uptime Kuma 面板的登录密码哈希
+docker run --rm caddy:2-alpine caddy hash-password --plaintext '你的强密码'
+```
+```
+ini /opt/stacks/app/.env（chmod 600，不要提交到 git）
+DB_PASSWORD=替换为至少20位随机密码
+REDIS_PASSWORD=替换为另一个至少20位随机密码
+```
+```
+bash 生成随机密码并创建 .env
+cd /opt/stacks/app
+cat > .env <<EOF
+DB_PASSWORD=$(openssl rand -base64 24 | tr -d '/+=' | cut -c1-24)
+REDIS_PASSWORD=$(openssl rand -base64 24 | tr -d '/+=' | cut -c1-24)
+EOF
+chmod 600 .env
+```
+<p>Caddy 首次启动会自动为 <code>app.example.com</code> 申请 Let's Encrypt 证书（需域名已解析到本机、80/443 可从公网访问）。证书保存在 <code>caddy_data</code> 卷中，备份该卷可以避免重复申请触发频率限制。</p>
+
+<h2 id="start">5. 启动与验收</h2>
+```
+bash 启动并查看状态
+cd /opt/stacks/app
+docker compose config -q        # 先校验 YAML 与变量
+docker compose pull
+docker compose up -d
+docker compose ps
+docker compose logs --tail=50 caddy
+```
+```
+bash 验收：证书、跳转、安全头、端口暴露
+curl -sI https://app.example.com | head -12
+curl -sI http://app.example.com | head -3          # 应返回 308 跳 HTTPS
+docker ps --format '{{.Names}}\t{{.Ports}}'        # 除 caddy 外不应出现 0.0.0.0 映射
+docker compose exec -T postgres pg_isready -U app
+```
+<ul>
+  <li>访问 <code>https://status.example.com</code>，用 <code>admin</code> 和你设置的密码登录 Uptime Kuma，添加对 <code>https://app.example.com</code> 的 HTTP 监控与证书到期提醒，配置告警渠道（邮件 / 企业微信 / Telegram）。</li>
+  <li>把 Uptime Kuma 的「状态页」按需公开，或只留给自己巡检用。</li>
+</ul>
+
+<h2 id="backup">6. 备份与恢复</h2>
+```
+bash /opt/stacks/app 的每日备份（模板见 skills/service-setup/scripts/backup.sh）
+#!/usr/bin/env bash
+set -euo pipefail
+STACK_DIR="${STACK_DIR:-/opt/stacks/app}"
+BACKUP_DIR="${BACKUP_DIR:-/data/backup}"
+KEEP_DAYS="${KEEP_DAYS:-14}"
+DB_USER="${DB_USER:-app}"
+DB_NAME="${DB_NAME:-appdb}"
+
+FILE="$BACKUP_DIR/${DB_NAME}-$(date +%F-%H%M).dump"
+mkdir -p "$BACKUP_DIR"
+docker compose -f "$STACK_DIR/docker-compose.yml" exec -T postgres \
+  pg_dump -U "$DB_USER" -Fc "$DB_NAME" > "$FILE"
+[[ -s "$FILE" ]] || { echo "备份失败：文件为空" >&2; exit 1; }
+find "$BACKUP_DIR" -name "${DB_NAME}-*.dump" -mtime +"$KEEP_DAYS" -delete
+# 可选：同步到对象存储（需先 rclone config）
+if [[ -n "${RCLONE_REMOTE:-}" ]] && command -v rclone >/dev/null 2>&1; then
+  rclone copy "$FILE" "$RCLONE_REMOTE" --quiet
+fi
+echo "OK: $FILE ($(du -h "$FILE" | cut -f1))"
+```
+```
+bash 加入定时任务：每天 03:20 跑备份，并上传对象存储
+sudo mkdir -p /data/backup
+# 把脚本放到 /opt/stacks/app/backup.sh 并赋可执行权限后：
+( sudo crontab -l 2>/dev/null; echo "20 3 * * * RCLONE_REMOTE='oss:opc-backup/app' /opt/stacks/app/backup.sh >> /var/log/opc-backup.log 2>&1" ) | sudo crontab -
+```
+```
+bash 恢复演练：导入到临时库并检查表
+cd /opt/stacks/app
+docker compose exec -T postgres createdb -U app appdb_restore
+docker compose exec -T postgres pg_restore -U app -d appdb_restore --no-owner < /data/backup/appdb-2026-12-31-0320.dump
+docker compose exec -T postgres psql -U app -d appdb_restore -c "\dt"
+docker compose exec -T postgres dropdb -U app appdb_restore
+```
+
+<h2 id="upgrade">7. 升级、回滚与非容器应用</h2>
+<h3 id="upgrade-rollback">7.1 升级与回滚</h3>
+```
+bash 升级到新版本（镜像 tag 写死在 compose 里）
+cd /opt/stacks/app
+git pull --ff-only                      # 或手动修改 image tag
+./backup.sh                             # 先备份
+docker compose pull app
+docker compose up -d app
+docker compose logs --tail=50 app
+# 回滚：把 image tag 改回上一个版本，再 up -d
+```
+<div class="callout warn">
+  <span class="callout-k">数据库迁移不可逆</span>
+  <p>应用升级若包含数据库 schema 迁移，<strong>回滚镜像不等于回滚数据</strong>。涉及迁移的升级：先备份 → 在测试环境验证迁移脚本 → 生产执行 → 记录迁移版本。大版本迁移务必保留升级前的完整 dump。</p>
+</div>
+<h3 id="systemd">7.2 非容器应用：systemd 托管</h3>
+```
+ini /etc/systemd/system/myapp.service
+[Unit]
+Description=My App (standalone)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=deploy
+WorkingDirectory=/opt/apps/myapp
+EnvironmentFile=/opt/apps/myapp/.env
+ExecStart=/opt/apps/myapp/current/myapp
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/data/myapp
+
+[Install]
+WantedBy=multi-user.target
+```
+```
+bash 启用并查看日志
+sudo systemctl daemon-reload
+sudo systemctl enable --now myapp
+systemctl status myapp --no-pager
+journalctl -u myapp -n 50 --no-pager
+```
+<p>容器方式不需要额外写 unit：<code>restart: unless-stopped</code> 已经负责进程拉起；如果你的服务需要跑在非 root 用户下，在 Compose 里加 <code>user: "1000:1000"</code> 和 <code>read_only: true</code> 等参数。</p>
+
+<h2 id="accept">8. 上线验收清单</h2>
+<ul class="check-list">
+  <li><strong>HTTPS</strong>：<code>https://</code> 正常、HTTP 跳转、证书自动续期由 Caddy 托管且 <code>caddy_data</code> 卷已纳入备份。</li>
+  <li><strong>端口</strong>：<code>docker ps</code> 中只有 Caddy 映射宿主端口；数据库与缓存仅在内部网络。</li>
+  <li><strong>密钥</strong>：<code>.env</code> 权限 600、不在 git 中；仓库无硬编码密码。</li>
+  <li><strong>备份</strong>：cron 已配置、已成功跑过一次、已完成一次恢复演练；备份同步到了异地。</li>
+  <li><strong>监控</strong>：Uptime Kuma 已添加站点 HTTP 监控、证书到期监控与至少一个告警渠道。</li>
+  <li><strong>版本</strong>：镜像使用固定 tag；有 README 说明升级与回滚步骤。</li>
+  <li><strong>合规</strong>：页脚备案号完整；日志保留满足 ≥ 6 个月。</li>
+</ul>
+
+<div class="callout tip">
+  <span class="callout-k">让 AI 来搭</span>
+  <p>把域名、镜像、端口告诉 Agent：「用 service-setup 模板在 <code>/opt/stacks/app</code> 生成 Compose 与 Caddyfile，先输出文件内容与风险说明，等我确认再写入；写完后按验收清单逐项检查。」执行前先读<a href="/high-resource/ai-ops/#levels">AI 运维 · 权限分级</a>，别把 L3 变更交给它自动跑。</p>
+</div>
+
+<p>至此高资源路线的技术部分结束。接下来补齐创业侧：<a href="/opc/">OPC 创业清单</a>。</p>

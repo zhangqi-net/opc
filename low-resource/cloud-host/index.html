@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>云主机购买：把每一分钱花在刀刃上 · OPC 基建指引</title>
+<meta name="description" content="轻量应用服务器还是标准云服务器？规格、带宽、地域、镜像、登录方式怎么选？三个计费陷阱和一份购买时逐项核对清单。">
+<meta name="author" content="OPC 基建指引">
+<meta name="theme-color" content="#15140F" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2EEE4" media="(prefers-color-scheme: light)">
+<meta property="og:title" content="云主机购买：把每一分钱花在刀刃上 · OPC 基建指引">
+<meta property="og:description" content="轻量应用服务器还是标准云服务器？规格、带宽、地域、镜像、登录方式怎么选？三个计费陷阱和一份购买时逐项核对清单。">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://zhangqi-net.github.io/opc/low-resource/cloud-host/">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<script>(function(){try{var t=localStorage.getItem('opc-theme');if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body class="page-chapter" data-root="../../" data-section="low-resource" data-slug="cloud-host" data-pagefind-meta="url:low-resource/cloud-host/">
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../../" aria-label="OPC 基建指引 首页">
+      <span class="brand-mark" aria-hidden="true"><span>OPC</span></span>
+      <span class="brand-text"><strong>基建指引</strong><small>INFRA HANDBOOK</small></span>
+    </a>
+    <nav class="topnav" aria-label="主导航">
+      <a href="../../low-resource/" class="is-active" aria-current="true">低资源起步</a><a href="../../high-resource/">高资源自托管</a><a href="../../opc/">OPC 创业清单</a><a href="../../tools/">工具与清单</a>
+      <a href="../../about/">关于</a>
+    </nav>
+    <div class="topbar-act">
+      <button class="icon-btn search-btn" type="button" data-search-open aria-label="站内搜索" title="搜索（⌘K / Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="search-hint">搜索</span><kbd>⌘K</kbd>
+      </button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="切换明暗主题" title="切换主题">
+        <svg class="ico-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg><svg class="ico-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <a class="icon-btn" href="https://github.com/zhangqi-net/opc" target="_blank" rel="noopener" aria-label="GitHub 仓库" title="GitHub 仓库"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12.3c0 5.2 3.3 9.6 7.9 11.2.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0C17.6 4.2 18.6 4.5 18.6 4.5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.7 5.6-5.3 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6a11.6 11.6 0 0 0 7.9-11.2A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+    </div>
+  </div>
+</header>
+<div class="readbar" aria-hidden="true"></div>
+<main id="main">
+  <div class="chapter-layout">
+    <aside class="side" aria-label="本章导航">
+  <div class="side-head">
+    <span class="side-badge">01</span>
+    <div><strong>低资源起步</strong><small>CLOUD FIRST</small></div>
+  </div>
+  <nav class="side-nav"><a class="side-link" href="../../low-resource/"><span class="side-no">00</span><span class="side-t">导读</span></a><a class="side-link" href="../../low-resource/domain/"><span class="side-no">01</span><span class="side-t">域名申请</span></a><a class="side-link" href="../../low-resource/icp-filing/"><span class="side-no">02</span><span class="side-t">ICP 与公安备案</span></a><a class="side-link is-active" href="../../low-resource/cloud-host/" aria-current="page"><span class="side-no">03</span><span class="side-t">云主机购买</span></a><a class="side-link" href="../../low-resource/website/"><span class="side-no">04</span><span class="side-t">网站搭建</span></a><a class="side-link" href="../../low-resource/security/"><span class="side-no">05</span><span class="side-t">安全指引</span></a><a class="side-link" href="../../low-resource/database-cache/"><span class="side-no">06</span><span class="side-t">数据库与缓存</span></a></nav>
+  <div class="side-foot">
+    <a href="../../tools/cost-calculator/">成本计算器 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a href="../../tools/checklist/">上线检查清单 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</aside>
+    <article class="article">
+      <nav class="crumbs" aria-label="面包屑"><a href="../../">首页</a><span>/</span><a href="../../low-resource/">低资源起步</a><span>/</span><span>第 03 章</span></nav>
+      <header class="article-head">
+  <p class="kicker">CHAPTER 03 · CLOUD FIRST</p>
+  <h1>云主机购买：把每一分钱花在刀刃上</h1>
+  <p class="lede">轻量应用服务器还是标准云服务器？规格、带宽、地域、镜像、登录方式怎么选？三个计费陷阱和一份购买时逐项核对清单。</p>
+  <div class="meta"><span>约 6 分钟</span><span>更新 2026-12-31</span><span class="tag">云主机</span><span class="tag">轻量服务器</span><span class="tag">成本</span></div>
+</header>
+      <details class="mob-toc"><summary>本页目录 · 8 节</summary><ul><li class="toc-lv2"><a href="#which">1. 轻量应用服务器还是标准型？</a></li><li class="toc-lv2"><a href="#spec">2. 规格怎么选</a></li><li class="toc-lv2"><a href="#traps">3. 三个计费陷阱</a></li><li class="toc-lv2"><a href="#buy">4. 购买时逐项确认</a></li><li class="toc-lv2"><a href="#first-login">5. 首次登录与环境初始化</a></li><li class="toc-lv2"><a href="#ports">6. 公网端口最小化</a></li><li class="toc-lv2"><a href="#cost">7. 省钱但不降级的做法</a></li><li class="toc-lv2"><a href="#checklist">本章检查清单</a></li></ul></details>
+      <div class="prose">
+<p class="lede">低资源路线里，云主机是最大的一笔开销，也是最容易被「首年特价」带偏的决策。记住一个原则：<strong>先按当前负载买够用，把省下的钱留给域名、备份和合规；等账单真的顶上来，再走第二章的高资源路线算总账。</strong></p>
+
+<h2 id="which">1. 轻量应用服务器还是标准型？</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>对比项</th><th>轻量应用服务器</th><th>标准云服务器（CVM / ECS 等）</th></tr></thead>
+    <tbody>
+      <tr><td>套餐形态</td><td>CPU、内存、系统盘、带宽/流量打包，一口价</td><td>CPU、内存、磁盘、带宽、IP 分开计费，自由组合</td></tr>
+      <tr><td>价格</td><td>低，常有新客活动（2核2G 约 ¥68–99/年，2核4G 约 ¥188–528/年）</td><td>较高，同规格约为轻量的 1.5–3 倍</td></tr>
+      <tr><td>带宽</td><td>峰值带宽 + 每月流量包，超出按流量计费</td><td>固定带宽或按流量，可随时调整</td></tr>
+      <tr><td>网络能力</td><td>简化版，适合单机</td><td>完整 VPC、安全组、负载均衡、弹性 IP、云盘挂载</td></tr>
+      <tr><td>适用场景</td><td>官网、博客、小程序后端、单机小应用、开发测试</td><td>生产级多服务、需要独立数据库/缓存、后续要横向扩展</td></tr>
+    </tbody>
+  </table>
+</div>
+<p><strong>结论</strong>：低资源路线的第一阶段，绝大多数人选<strong>轻量应用服务器</strong>。只有当你要把数据库拆到独立实例、需要对带宽做精细控制、或者业务要求更高 SLA 时，再升级到标准型。</p>
+
+<h2 id="spec">2. 规格怎么选</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>场景</th><th>建议规格</th><th>理由</th></tr></thead>
+    <tbody>
+      <tr><td>纯静态站 / 文档站</td><td>1核1G–2核2G，3M 带宽</td><td>只需要 Nginx 提供静态文件，内存 1G 都够；重点是 HTTPS 和 CDN</td></tr>
+      <tr><td>个人博客 / WordPress</td><td>2核2G–2核4G，3–5M 带宽</td><td>PHP + MySQL 吃内存，2G 是底线，4G 更稳</td></tr>
+      <tr><td>小工具 / API 服务</td><td>2核4G，5M 带宽</td><td>应用进程 + 数据库同机时，内存比核数更关键</td></tr>
+      <tr><td>早期 SaaS / 小程序后端</td><td>2核4G 起步，5–6M</td><td>预留构建、日志、缓存的内存；用户上来后再升配或拆分</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="callout tip">
+  <span class="callout-k">内存比核数重要</span>
+  <p>低负载场景里 CPU 很少打满，真正卡人的是内存：系统本身约 300–500MB，数据库 512MB–1GB，Redis 256MB 起，Node/Python 应用 300–600MB。装不下就会频繁 OOM 或触发 swap，整机变慢。预算有限时，<strong>优先把内存加到 4G，而不是把核数加到 4 核</strong>。</p>
+</div>
+
+<h2 id="traps">3. 三个计费陷阱</h2>
+<div class="card-grid">
+  <div class="card">
+    <span class="card-k">陷阱 01 · 首年价</span>
+    <h4>38 元/年的机器，第二年可能恢复原价</h4>
+    <p>新客特价通常只限首单、不支持同价续费。下单前在结算页看「续费价格」，或直接选标注「续费同价 / 新老同享」的套餐（例如 2核4G 188 元/年档常见此类规则），也可以一次买 3 年锁价。</p>
+  </div>
+  <div class="card">
+    <span class="card-k">陷阱 02 · 流量包</span>
+    <h4>轻量的月流量包超了，按流量单独扣费</h4>
+    <p>轻量套餐一般含每月 200–600GB 流量，超出后按约 0.8 元/GB 计费。图片站、下载站、视频站流量消耗极快，要么选大流量包，要么把静态资源放到对象存储 + CDN。千万别把轻量当「不限流量」。</p>
+  </div>
+  <div class="card">
+    <span class="card-k">陷阱 03 · 关机</span>
+    <h4>关机 ≠ 不收费</h4>
+    <p>云盘、快照、公网 IP、镜像保留通常照常计费；包年包月实例关机也不退费。按量计费实例不用了要<strong>释放</strong>，而不是关机了事。定期清理不用的磁盘、快照和弹性 IP。</p>
+  </div>
+</div>
+
+<h2 id="buy">4. 购买时逐项确认</h2>
+<ol class="steps">
+  <li><strong>地域</strong><p>选靠近目标用户、且参与活动的地域（北京、上海、广州、成都等）。备案由主体住所地管局审核，与服务器地域无关；但服务器必须在中国内地。</p></li>
+  <li><strong>镜像</strong><p>优先 Ubuntu 24.04 LTS 或 Debian 12/13；不要选已经停止维护的版本（如 CentOS 7 已于 2024-06-30 停止维护）。只想快速建站，也可以选厂商的 WordPress / 宝塔镜像，但建议至少知道它的底层在跑什么。</p></li>
+  <li><strong>规格与系统盘</strong><p>按上表选。系统盘 40–60G 足够；如果镜像默认只给 20G，注意 Docker 镜像和日志很快会撑满，见<a href="../../high-resource/skills/os-baseline/">OS 基础配置</a>里的日志限制。</p></li>
+  <li><strong>带宽 / 流量</strong><p>3–5M 固定带宽足够小站。流量型业务选大流量包或按流量计费，并设置流量告警。</p></li>
+  <li><strong>时长</strong><p>备案要求剩余时长不少于 3 个月（多数厂商），直接买 1 年最省事。优先选续费同价或 3 年套餐。</p></li>
+  <li><strong>登录方式</strong><p>选择「SSH 密钥」并下载保存好私钥；如果只能用密码，登录后立刻改成密钥登录并禁用密码（见第 5 章）。</p></li>
+  <li><strong>安全组 / 防火墙</strong><p>默认放行 22、80、443。购买后立刻把 22 的源地址限制为你自己的常用 IP，或使用云厂商的密钥 + 堡垒机能力；不要长期对 <code>0.0.0.0/0</code> 开放。</p></li>
+  <li><strong>自动续费与告警</strong><p>开启到期提醒；在费用中心设置月度预算告警（如超过 100 元短信/邮件通知），避免被流量费或按量实例偷袭。</p></li>
+</ol>
+
+<h2 id="first-login">5. 首次登录与环境初始化</h2>
+<p>如果本地还没有密钥，先在本机生成一对 ed25519 密钥（私钥不要上传到任何地方）：</p>
+<div class="code" data-lang="bash"><span class="code-title">生成 SSH 密钥并登录</span><pre><code>ssh-keygen -t ed25519 -C &quot;opc@laptop&quot;
+# 把公钥内容贴到云厂商控制台的「密钥对」或实例的 ~/.ssh/authorized_keys
+ssh -i ~/.ssh/id_ed25519 deploy@&lt;你的公网IP&gt;</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<p>登录后先做三件事，再谈装软件：更新系统、设置时区、确认磁盘和内存：</p>
+<div class="code" data-lang="bash"><span class="code-title">首次登录检查</span><pre><code>sudo apt update &amp;&amp; sudo apt -y upgrade
+sudo timedatectl set-timezone Asia/Shanghai
+uname -m &amp;&amp; lsb_release -a
+df -h &amp;&amp; free -h</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<div class="callout note">
+  <span class="callout-k">提示</span>
+  <p>不要在生产机上直接裸跑数据库端口，也不要为了「方便管理」安装来路不明的面板脚本。若确实需要可视化面板，至少：改默认入口、开二次验证、限制来源 IP、面板只监听内网。更稳的做法是直接用 AI 助手 + SSH 执行第 5 章与高资源路线的 Skill。</p>
+</div>
+
+<h2 id="ports">6. 公网端口最小化</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>端口</th><th>用途</th><th>公网策略</th></tr></thead>
+    <tbody>
+      <tr><td>22</td><td>SSH 管理</td><td>仅本人固定 IP；或改密钥登录 + fail2ban；禁止密码</td></tr>
+      <tr><td>80</td><td>HTTP</td><td>开放，仅用于 301 跳转到 HTTPS 与证书验证</td></tr>
+      <tr><td>443</td><td>HTTPS</td><td>开放，网站唯一正式入口</td></tr>
+      <tr><td>3306 / 5432</td><td>MySQL / PostgreSQL</td><td><strong>禁止公网</strong>。只监听 127.0.0.1 或 VPC 内网</td></tr>
+      <tr><td>6379</td><td>Redis</td><td><strong>禁止公网</strong>，必须设密码并绑定内网</td></tr>
+      <tr><td>3000 / 8080 / 8000</td><td>应用进程</td><td><strong>禁止公网</strong>，由 Nginx / Caddy 反向代理到 127.0.0.1</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>云厂商的安全组是「有状态防火墙」：入方向默认拒绝，只放行必要端口即可。<strong>安全组规则就是你的第一道城墙</strong>，比在机内装一堆安全软件更有效。</p>
+
+<h2 id="cost">7. 省钱但不降级的做法</h2>
+<ul>
+  <li><strong>按需买，不囤配置</strong>：先 2核2G/2核4G 跑三个月，看云监控里的 CPU、内存、带宽曲线再决定升配。云厂商普遍支持升配补差价。</li>
+  <li><strong>静态资源外置</strong>：图片、附件放对象存储 + CDN，主机带宽压力小，续费也便宜。</li>
+  <li><strong>快照策略代替手工备份</strong>：每周一次自动快照 + 保留 2–4 份；重要数据另外做异地备份（见第 6 章）。</li>
+  <li><strong>把监控用起来</strong>：云监控免费指标足够看 CPU、内存、磁盘、带宽。设置磁盘使用率 > 80%、月流量 > 80% 的告警。</li>
+  <li><strong>年底对一次账</strong>：用<a href="../../tools/cost-calculator/">成本计算器</a>算一遍月账单，判断是否值得走<a href="../../high-resource/cloud-vs-selfhost/">自托管对比</a>。</li>
+</ul>
+
+<h2 id="checklist">本章检查清单</h2>
+<ul class="check-list">
+  <li><strong>选型</strong>：轻量应用服务器，2核4G 起（纯静态可 2核2G），境内地域，续费同价或 3 年期。</li>
+  <li><strong>镜像</strong>：Ubuntu 24.04 LTS / Debian 12+，非 EOL 版本。</li>
+  <li><strong>登录</strong>：SSH 密钥登录已生效，密码登录已关闭。</li>
+  <li><strong>安全组</strong>：仅放行 22（限源 IP）、80、443；数据库与应用端口不暴露公网。</li>
+  <li><strong>费用</strong>：已设预算告警与到期提醒；已确认续费价格；没有闲置的按量实例。</li>
+  <li><strong>初始化</strong>：系统已更新、时区为 Asia/Shanghai、磁盘与内存余量正常。</li>
+</ul>
+
+<p>主机就绪，接下来把网站放上去——<a href="../../low-resource/website/">第 4 章：网站搭建</a>。</p>
+      </div>
+      <div class="article-foot"><a href="https://github.com/zhangqi-net/opc/edit/main/src/pages/low-resource/cloud-host.html" target="_blank" rel="noopener">发现错误或过时内容？在 GitHub 编辑本页 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div>
+      <nav class="pager" aria-label="章节翻页"><a class="pager-link is-prev" href="../../low-resource/icp-filing/"><span class="pager-k">← 上一篇</span><strong>ICP 与公安备案</strong></a><a class="pager-link is-next" href="../../low-resource/website/"><span class="pager-k">下一篇 →</span><strong>网站搭建</strong></a></nav>
+    </article>
+    <aside class="toc" aria-label="本页目录"><p class="toc-title">ON THIS PAGE</p><ul><li class="toc-lv2"><a href="#which">1. 轻量应用服务器还是标准型？</a></li><li class="toc-lv2"><a href="#spec">2. 规格怎么选</a></li><li class="toc-lv2"><a href="#traps">3. 三个计费陷阱</a></li><li class="toc-lv2"><a href="#buy">4. 购买时逐项确认</a></li><li class="toc-lv2"><a href="#first-login">5. 首次登录与环境初始化</a></li><li class="toc-lv2"><a href="#ports">6. 公网端口最小化</a></li><li class="toc-lv2"><a href="#cost">7. 省钱但不降级的做法</a></li><li class="toc-lv2"><a href="#checklist">本章检查清单</a></li></ul></aside>
+  </div>
+</main>
+<footer class="footer">
+  <div class="footer-in">
+    <div class="foot-brand">
+      <span class="brand-mark" aria-hidden="true"><span>OPC</span></span>
+      <p class="foot-title">OPC 基建指引</p>
+      <p class="foot-desc">一人公司的 IT 基础设施手册。写给一个人的全栈基建：从域名备案到托管物理机，从合规底线到 AI 运维。</p>
+      <p class="foot-meta"><a href="https://github.com/zhangqi-net/opc" target="_blank" rel="noopener">GitHub · zhangqi-net/opc <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></p>
+    </div>
+    <div class="foot-col"><h4>低资源起步</h4><a href="../../low-resource/">官网、博客、小工具、MVP —— 一年几百块把站点合法地跑起来</a></div><div class="foot-col"><h4>高资源自托管</h4><a href="../../high-resource/">大带宽、大存储、GPU 与持续高负载 —— 算清账，再决定要不要上金属</a></div><div class="foot-col"><h4>OPC 创业清单</h4><a href="../../opc/">基建之外，一人公司还要搞定主体、合规、收款、合同和获客</a></div><div class="foot-col"><h4>工具与清单</h4><a href="../../tools/">两个可以直接用的交互工具：算账，和检查有没有漏项</a></div>
+    <div class="foot-col"><h4>关于</h4>
+      <a href="../../about/">关于本站与免责声明</a>
+      <a href="../../tools/cost-calculator/">云资源成本计算器</a>
+      <a href="../../tools/checklist/">上线合规检查清单</a>
+      <a href="https://github.com/zhangqi-net/opc/tree/main/skills" target="_blank" rel="noopener">AI 运维 Skill 包 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 OPC 基建指引 · 内容 CC BY-NC-SA 4.0 · 代码 MIT · 更新于 2026-12-31</span>
+    <span>仅供信息参考，不构成法律意见；法规与价格以主管部门和厂商最新公布为准。</span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="search-row">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="search-input" type="search" placeholder="搜索：备案、云主机、等保、Docker、商标…" autocomplete="off" spellcheck="false">
+      <kbd>ESC</kbd>
+    </div>
+    <div class="search-body" id="search-results">
+      <p class="search-empty">输入关键词开始搜索。支持标题、摘要、标签与正文。</p>
+    </div>
+    <div class="search-tip">回车打开第一条 · ↑↓ 选择 · <span>共 <b id="search-count">0</b> 篇内容</span></div>
+  </div>
+</div>
+<script src="../../assets/js/app.js" defer></script>
+</body>
+</html>

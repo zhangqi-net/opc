@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OS 选型：给机器挑一个能活五年的系统 · OPC 基建指引</title>
+<meta name="description" content="Ubuntu、Debian、Rocky、Alpine 还是国产发行版？按负载、生态、生命周期和熟悉度四个问题给出选型结论，并附 EOL 检查方法。">
+<meta name="author" content="OPC 基建指引">
+<meta name="theme-color" content="#15140F" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2EEE4" media="(prefers-color-scheme: light)">
+<meta property="og:title" content="OS 选型：给机器挑一个能活五年的系统 · OPC 基建指引">
+<meta property="og:description" content="Ubuntu、Debian、Rocky、Alpine 还是国产发行版？按负载、生态、生命周期和熟悉度四个问题给出选型结论，并附 EOL 检查方法。">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://zhangqi-net.github.io/opc/high-resource/skills/os-selection/">
+<link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+<script>(function(){try{var t=localStorage.getItem('opc-theme');if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../../../assets/css/style.css">
+</head>
+<body class="page-chapter" data-root="../../../" data-section="high-resource" data-slug="skills/os-selection" data-pagefind-meta="url:high-resource/skills/os-selection/">
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../../../" aria-label="OPC 基建指引 首页">
+      <span class="brand-mark" aria-hidden="true"><span>OPC</span></span>
+      <span class="brand-text"><strong>基建指引</strong><small>INFRA HANDBOOK</small></span>
+    </a>
+    <nav class="topnav" aria-label="主导航">
+      <a href="../../../low-resource/">低资源起步</a><a href="../../../high-resource/" class="is-active" aria-current="true">高资源自托管</a><a href="../../../opc/">OPC 创业清单</a><a href="../../../tools/">工具与清单</a>
+      <a href="../../../about/">关于</a>
+    </nav>
+    <div class="topbar-act">
+      <button class="icon-btn search-btn" type="button" data-search-open aria-label="站内搜索" title="搜索（⌘K / Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="search-hint">搜索</span><kbd>⌘K</kbd>
+      </button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="切换明暗主题" title="切换主题">
+        <svg class="ico-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg><svg class="ico-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <a class="icon-btn" href="https://github.com/zhangqi-net/opc" target="_blank" rel="noopener" aria-label="GitHub 仓库" title="GitHub 仓库"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12.3c0 5.2 3.3 9.6 7.9 11.2.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0C17.6 4.2 18.6 4.5 18.6 4.5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.7 5.6-5.3 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6a11.6 11.6 0 0 0 7.9-11.2A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+    </div>
+  </div>
+</header>
+<div class="readbar" aria-hidden="true"></div>
+<main id="main">
+  <div class="chapter-layout">
+    <aside class="side" aria-label="本章导航">
+  <div class="side-head">
+    <span class="side-badge">02</span>
+    <div><strong>高资源自托管</strong><small>METAL &amp; AI OPS</small></div>
+  </div>
+  <nav class="side-nav"><a class="side-link" href="../../../high-resource/"><span class="side-no">00</span><span class="side-t">导读</span></a><a class="side-link" href="../../../high-resource/cost-accounting/"><span class="side-no">01</span><span class="side-t">云资源成本核算</span></a><a class="side-link" href="../../../high-resource/cloud-vs-selfhost/"><span class="side-no">02</span><span class="side-t">云 vs 托管 TCO</span></a><a class="side-link" href="../../../high-resource/ai-ops/"><span class="side-no">03</span><span class="side-t">用 AI 管理基础设施</span></a><a class="side-link is-active" href="../../../high-resource/skills/os-selection/" aria-current="page"><span class="side-no">04</span><span class="side-t">OS 选型</span></a><a class="side-link" href="../../../high-resource/skills/os-install/"><span class="side-no">05</span><span class="side-t">系统安装</span></a><a class="side-link" href="../../../high-resource/skills/os-baseline/"><span class="side-no">06</span><span class="side-t">OS 基础配置</span></a><a class="side-link" href="../../../high-resource/skills/service-setup/"><span class="side-no">07</span><span class="side-t">服务搭建</span></a></nav>
+  <div class="side-foot">
+    <a href="../../../tools/cost-calculator/">成本计算器 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a href="../../../tools/checklist/">上线检查清单 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</aside>
+    <article class="article">
+      <nav class="crumbs" aria-label="面包屑"><a href="../../../">首页</a><span>/</span><a href="../../../high-resource/">高资源自托管</a><span>/</span><span>第 04 章</span></nav>
+      <header class="article-head">
+  <p class="kicker">CHAPTER 04 · METAL &amp; AI OPS</p>
+  <h1>OS 选型：给机器挑一个能活五年的系统</h1>
+  <p class="lede">Ubuntu、Debian、Rocky、Alpine 还是国产发行版？按负载、生态、生命周期和熟悉度四个问题给出选型结论，并附 EOL 检查方法。</p>
+  <div class="meta"><span>约 4 分钟</span><span>更新 2026-12-31</span><span class="tag">Skill</span><span class="tag">Linux</span><span class="tag">操作系统</span></div>
+</header>
+      <details class="mob-toc"><summary>本页目录 · 6 节</summary><ul><li class="toc-lv2"><a href="#compare">1. 主流发行版对比</a></li><li class="toc-lv2"><a href="#questions">2. 四个问题定结论</a></li><li class="toc-lv2"><a href="#answer">3. 直接抄的结论</a></li><li class="toc-lv2"><a href="#verify">4. 上机先确认版本与 EOL</a></li><li class="toc-lv2"><a href="#ai">5. 让 AI 帮你选（提示词）</a></li><li class="toc-lv2"><a href="#checklist">本章检查清单</a></li></ul></details>
+      <div class="prose">
+<p class="lede">操作系统选型错了，代价不是装不上，而是<strong>两年后想升级时发现软件源没人维护、驱动不支持、安全补丁停了</strong>。对 OPC 来说，选型的原则很简单：<strong>选主流 LTS、选社区资料最多的、选你能在出问题时搜到答案的</strong>，别为了「轻」或「新」去赌。</p>
+
+<div class="callout note">
+  <span class="callout-k">对应 Skill</span>
+  <p>仓库路径：<code>skills/os-selection/SKILL.md</code>。装进 Agent 后，直接说「用 os-selection 帮我选操作系统」，它会按下面的决策流程提问并给出结论。</p>
+</div>
+
+<h2 id="compare">1. 主流发行版对比</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>发行版</th><th>版本</th><th>支持周期</th><th>包管理</th><th>适合</th></tr></thead>
+    <tbody>
+      <tr><td>Ubuntu LTS</td><td>24.04 LTS（22.04 LTS 仍受支持）</td><td>标准支持 5 年（22.04 至 2027-04，24.04 至 2029-04），可购 ESM 延长</td><td>apt</td><td><strong>默认首选</strong>：云镜像全、教程多、GPU 驱动与 CUDA 支持最好</td></tr>
+      <tr><td>Debian</td><td>13 “Trixie”（12 “Bookworm” 仍在 LTS 期）</td><td>稳定版常规支持约 3 年 + LTS 约 2 年</td><td>apt</td><td>追求稳定、少折腾的服务器与容器基础镜像</td></tr>
+      <tr><td>Rocky Linux</td><td>9 / 10</td><td>9 支持至 2032-05；10 至 2035 年左右</td><td>dnf</td><td>需要 RHEL 兼容生态、企业软件、较长生命周期</td></tr>
+      <tr><td>AlmaLinux</td><td>9 / 10</td><td>与 RHEL 生命周期对齐</td><td>dnf</td><td>同 Rocky，二者任选其一</td></tr>
+      <tr><td>Alpine</td><td>滚动小版本</td><td>每个稳定分支约 2 年</td><td>apk</td><td>容器基础镜像、极小体积场景；<strong>不建议做通用服务器</strong>（musl、排错资料少）</td></tr>
+      <tr><td>openEuler / Anolis / 麒麟 / 统信</td><td>以各自 LTS 为准（如 openEuler 24.03 LTS）</td><td>通常 4–5 年</td><td>dnf / apt（视发行版）</td><td>信创、政企合规要求、国产 CPU（鲲鹏/飞腾/海光）适配</td></tr>
+      <tr><td>CentOS 7 / 8</td><td>已停止维护</td><td>7 于 2024-06-30 EOL，8 于 2021-12-31 EOL</td><td>yum</td><td><strong>不要用于新机器</strong>；存量尽快迁移到 Rocky / Alma / Debian</td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="calc-note">具体 EOL 日期以发行版官网为准（可参考 endoflife.date 对照）。上表为 2026 年底的常见状态。</p>
+
+<h2 id="questions">2. 四个问题定结论</h2>
+<ol class="steps">
+  <li><strong>上面跑什么？</strong><p>GPU / AI 推理 → Ubuntu LTS（驱动和 CUDA 支持最省心）；通用 Web 服务与数据库 → Debian 或 Ubuntu LTS；需要 RHEL 兼容（商业软件、某些数据库认证）→ Rocky Linux；纯容器镜像 → 用 <code>debian:stable-slim</code> 或 <code>alpine</code> 做基础层。</p></li>
+  <li><strong>要不要长期不折腾？</strong><p>希望装完三年不动 → Debian 稳定版或 Rocky 9/10（生命周期长、变更少）；愿意跟社区节奏、需要新软件版本 → Ubuntu LTS。</p></li>
+  <li><strong>你（和你的 AI）熟不熟？</strong><p>Ubuntu / Debian 的排错资料和 AI 语料最多，遇到怪问题最容易搜到答案。Rocky 次之；小众发行版意味着出问题时只能自己啃源码。</p></li>
+  <li><strong>有没有外部约束？</strong><p>客户或信创要求指定国产 OS / 国产 CPU → 按清单选 openEuler / 麒麟等并确认软件兼容性；云厂商镜像是否提供该版本也要确认；<strong>架构是 x86_64 还是 arm64</strong> 直接影响能装什么软件。</p></li>
+</ol>
+
+<h2 id="answer">3. 直接抄的结论</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>场景</th><th>推荐</th><th>理由</th></tr></thead>
+    <tbody>
+      <tr><td>云主机跑网站 / 应用 / 数据库</td><td><strong>Ubuntu 24.04 LTS</strong> 或 <strong>Debian 13</strong></td><td>资料多、包新、安全更新及时；二者闭眼选都不太会错</td></tr>
+      <tr><td>物理机 / 托管服务器通用</td><td><strong>Debian 13</strong>（或 Ubuntu 24.04 LTS）</td><td>稳定、轻量、生命周期长；硬件驱动在 Ubuntu 上更省心</td></tr>
+      <tr><td>GPU 训练 / 推理</td><td><strong>Ubuntu 24.04 LTS</strong></td><td>NVIDIA 驱动、CUDA、容器运行时官方支持最完整</td></tr>
+      <tr><td>K8s / 企业中间件 / RHEL 兼容</td><td><strong>Rocky Linux 9 或 10</strong></td><td>SELinux、dnf、长生命周期，与 RHEL 生态一致</td></tr>
+      <tr><td>容器基础镜像</td><td><code>debian:stable-slim</code>（或 <code>alpine</code>）</td><td>体积小、漏洞面小；Alpine 注意 musl 兼容性</td></tr>
+      <tr><td>信创 / 政企项目</td><td>openEuler LTS / 麒麟 / 统信（按客户要求）</td><td>合规优先，提前验证软件与 CPU 架构兼容性</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="callout warn">
+  <span class="callout-k">三个别踩的坑</span>
+  <ul>
+    <li><strong>别用已 EOL 的系统</strong>：CentOS 7/8、Ubuntu 20.04（标准支持已于 2025-05 结束）等不再有安全更新，等保与安全检查会直接不合格。</li>
+    <li><strong>别用 CentOS Stream 当生产</strong>：它是 RHEL 的上游滚动预览，不是稳定发行版。</li>
+    <li><strong>别选「最新非 LTS」</strong>：Ubuntu 的临时版本只支持 9 个月，半年后就得升级。</li>
+  </ul>
+</div>
+
+<h2 id="verify">4. 上机先确认版本与 EOL</h2>
+<div class="code" data-lang="bash"><span class="code-title">查看当前系统与架构</span><pre><code>cat /etc/os-release
+uname -m            # x86_64 或 aarch64
+uname -r
+# 查看某个软件包的安全更新日期（Debian/Ubuntu 示例）
+apt list --upgradable 2&gt;/dev/null | head -20
+# 检查是否还有 EOL 提示（Ubuntu 可用 ubuntu-advantage / pro 查询）
+pro status 2&gt;/dev/null || true</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<p>选型结论要写进你的运维笔记：<strong>发行版 + 版本 + 预计 EOL 日期 + 升级计划</strong>。例如「Debian 13，预计 2028 年常规支持结束，2028 年 Q1 评估升级到 Debian 14」。</p>
+
+<h2 id="ai">5. 让 AI 帮你选（提示词）</h2>
+<div class="code" data-lang="text"><span class="code-title">交给 os-selection Skill</span><pre><code>用 os-selection Skill 帮我做操作系统选型。背景：
+- 机器：托管物理机，8核32G，单卡 RTX 4090，1TB NVMe ×2；
+- 用途：AI 推理 API + 一个 PostgreSQL 数据库 + Caddy 反代；
+- 我的熟悉度：只会 Ubuntu 的 apt 基本操作；
+- 约束：希望至少 3 年不用大版本升级。
+请给出：1) 首选与备选（含版本号）；2) 理由（生命周期、驱动/生态、熟悉度）；3) 该版本需要避免的坑；4) 给出 EOL 提醒日期。</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+
+<h2 id="checklist">本章检查清单</h2>
+<ul class="check-list">
+  <li><strong>版本</strong>：选择了仍在支持周期内的 LTS / 稳定版，未使用 EOL 系统。</li>
+  <li><strong>架构</strong>：确认 x86_64 或 arm64，并核对软件兼容性。</li>
+  <li><strong>镜像</strong>：云主机使用云厂商官方镜像；物理机使用官方 ISO 并校验 SHA256。</li>
+  <li><strong>记录</strong>：发行版、版本、EOL 日期、升级计划已写入运维笔记。</li>
+</ul>
+
+<p>系统定好了，下一章装上去——<a href="../../../high-resource/skills/os-install/">系统安装</a>。</p>
+      </div>
+      <div class="article-foot"><a href="https://github.com/zhangqi-net/opc/edit/main/src/pages/high-resource/skills/os-selection.html" target="_blank" rel="noopener">发现错误或过时内容？在 GitHub 编辑本页 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div>
+      <nav class="pager" aria-label="章节翻页"><a class="pager-link is-prev" href="../../../high-resource/ai-ops/"><span class="pager-k">← 上一篇</span><strong>用 AI 管理基础设施</strong></a><a class="pager-link is-next" href="../../../high-resource/skills/os-install/"><span class="pager-k">下一篇 →</span><strong>系统安装</strong></a></nav>
+    </article>
+    <aside class="toc" aria-label="本页目录"><p class="toc-title">ON THIS PAGE</p><ul><li class="toc-lv2"><a href="#compare">1. 主流发行版对比</a></li><li class="toc-lv2"><a href="#questions">2. 四个问题定结论</a></li><li class="toc-lv2"><a href="#answer">3. 直接抄的结论</a></li><li class="toc-lv2"><a href="#verify">4. 上机先确认版本与 EOL</a></li><li class="toc-lv2"><a href="#ai">5. 让 AI 帮你选（提示词）</a></li><li class="toc-lv2"><a href="#checklist">本章检查清单</a></li></ul></aside>
+  </div>
+</main>
+<footer class="footer">
+  <div class="footer-in">
+    <div class="foot-brand">
+      <span class="brand-mark" aria-hidden="true"><span>OPC</span></span>
+      <p class="foot-title">OPC 基建指引</p>
+      <p class="foot-desc">一人公司的 IT 基础设施手册。写给一个人的全栈基建：从域名备案到托管物理机，从合规底线到 AI 运维。</p>
+      <p class="foot-meta"><a href="https://github.com/zhangqi-net/opc" target="_blank" rel="noopener">GitHub · zhangqi-net/opc <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></p>
+    </div>
+    <div class="foot-col"><h4>低资源起步</h4><a href="../../../low-resource/">官网、博客、小工具、MVP —— 一年几百块把站点合法地跑起来</a></div><div class="foot-col"><h4>高资源自托管</h4><a href="../../../high-resource/">大带宽、大存储、GPU 与持续高负载 —— 算清账，再决定要不要上金属</a></div><div class="foot-col"><h4>OPC 创业清单</h4><a href="../../../opc/">基建之外，一人公司还要搞定主体、合规、收款、合同和获客</a></div><div class="foot-col"><h4>工具与清单</h4><a href="../../../tools/">两个可以直接用的交互工具：算账，和检查有没有漏项</a></div>
+    <div class="foot-col"><h4>关于</h4>
+      <a href="../../../about/">关于本站与免责声明</a>
+      <a href="../../../tools/cost-calculator/">云资源成本计算器</a>
+      <a href="../../../tools/checklist/">上线合规检查清单</a>
+      <a href="https://github.com/zhangqi-net/opc/tree/main/skills" target="_blank" rel="noopener">AI 运维 Skill 包 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 OPC 基建指引 · 内容 CC BY-NC-SA 4.0 · 代码 MIT · 更新于 2026-12-31</span>
+    <span>仅供信息参考，不构成法律意见；法规与价格以主管部门和厂商最新公布为准。</span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="search-row">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="search-input" type="search" placeholder="搜索：备案、云主机、等保、Docker、商标…" autocomplete="off" spellcheck="false">
+      <kbd>ESC</kbd>
+    </div>
+    <div class="search-body" id="search-results">
+      <p class="search-empty">输入关键词开始搜索。支持标题、摘要、标签与正文。</p>
+    </div>
+    <div class="search-tip">回车打开第一条 · ↑↓ 选择 · <span>共 <b id="search-count">0</b> 篇内容</span></div>
+  </div>
+</div>
+<script src="../../../assets/js/app.js" defer></script>
+</body>
+</html>

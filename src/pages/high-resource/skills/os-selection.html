@@ -1,0 +1,97 @@
+---
+{
+  "navTitle": "OS 选型",
+  "title": "OS 选型：给机器挑一个能活五年的系统",
+  "order": 4,
+  "summary": "Ubuntu、Debian、Rocky、Alpine 还是国产发行版？按负载、生态、生命周期和熟悉度四个问题给出选型结论，并附 EOL 检查方法。",
+  "tags": ["Skill", "Linux", "操作系统"]
+}
+---
+<p class="lede">操作系统选型错了，代价不是装不上，而是<strong>两年后想升级时发现软件源没人维护、驱动不支持、安全补丁停了</strong>。对 OPC 来说，选型的原则很简单：<strong>选主流 LTS、选社区资料最多的、选你能在出问题时搜到答案的</strong>，别为了「轻」或「新」去赌。</p>
+
+<div class="callout note">
+  <span class="callout-k">对应 Skill</span>
+  <p>仓库路径：<code>skills/os-selection/SKILL.md</code>。装进 Agent 后，直接说「用 os-selection 帮我选操作系统」，它会按下面的决策流程提问并给出结论。</p>
+</div>
+
+<h2 id="compare">1. 主流发行版对比</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>发行版</th><th>版本</th><th>支持周期</th><th>包管理</th><th>适合</th></tr></thead>
+    <tbody>
+      <tr><td>Ubuntu LTS</td><td>24.04 LTS（22.04 LTS 仍受支持）</td><td>标准支持 5 年（22.04 至 2027-04，24.04 至 2029-04），可购 ESM 延长</td><td>apt</td><td><strong>默认首选</strong>：云镜像全、教程多、GPU 驱动与 CUDA 支持最好</td></tr>
+      <tr><td>Debian</td><td>13 “Trixie”（12 “Bookworm” 仍在 LTS 期）</td><td>稳定版常规支持约 3 年 + LTS 约 2 年</td><td>apt</td><td>追求稳定、少折腾的服务器与容器基础镜像</td></tr>
+      <tr><td>Rocky Linux</td><td>9 / 10</td><td>9 支持至 2032-05；10 至 2035 年左右</td><td>dnf</td><td>需要 RHEL 兼容生态、企业软件、较长生命周期</td></tr>
+      <tr><td>AlmaLinux</td><td>9 / 10</td><td>与 RHEL 生命周期对齐</td><td>dnf</td><td>同 Rocky，二者任选其一</td></tr>
+      <tr><td>Alpine</td><td>滚动小版本</td><td>每个稳定分支约 2 年</td><td>apk</td><td>容器基础镜像、极小体积场景；<strong>不建议做通用服务器</strong>（musl、排错资料少）</td></tr>
+      <tr><td>openEuler / Anolis / 麒麟 / 统信</td><td>以各自 LTS 为准（如 openEuler 24.03 LTS）</td><td>通常 4–5 年</td><td>dnf / apt（视发行版）</td><td>信创、政企合规要求、国产 CPU（鲲鹏/飞腾/海光）适配</td></tr>
+      <tr><td>CentOS 7 / 8</td><td>已停止维护</td><td>7 于 2024-06-30 EOL，8 于 2021-12-31 EOL</td><td>yum</td><td><strong>不要用于新机器</strong>；存量尽快迁移到 Rocky / Alma / Debian</td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="calc-note">具体 EOL 日期以发行版官网为准（可参考 endoflife.date 对照）。上表为 2026 年底的常见状态。</p>
+
+<h2 id="questions">2. 四个问题定结论</h2>
+<ol class="steps">
+  <li><strong>上面跑什么？</strong><p>GPU / AI 推理 → Ubuntu LTS（驱动和 CUDA 支持最省心）；通用 Web 服务与数据库 → Debian 或 Ubuntu LTS；需要 RHEL 兼容（商业软件、某些数据库认证）→ Rocky Linux；纯容器镜像 → 用 <code>debian:stable-slim</code> 或 <code>alpine</code> 做基础层。</p></li>
+  <li><strong>要不要长期不折腾？</strong><p>希望装完三年不动 → Debian 稳定版或 Rocky 9/10（生命周期长、变更少）；愿意跟社区节奏、需要新软件版本 → Ubuntu LTS。</p></li>
+  <li><strong>你（和你的 AI）熟不熟？</strong><p>Ubuntu / Debian 的排错资料和 AI 语料最多，遇到怪问题最容易搜到答案。Rocky 次之；小众发行版意味着出问题时只能自己啃源码。</p></li>
+  <li><strong>有没有外部约束？</strong><p>客户或信创要求指定国产 OS / 国产 CPU → 按清单选 openEuler / 麒麟等并确认软件兼容性；云厂商镜像是否提供该版本也要确认；<strong>架构是 x86_64 还是 arm64</strong> 直接影响能装什么软件。</p></li>
+</ol>
+
+<h2 id="answer">3. 直接抄的结论</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>场景</th><th>推荐</th><th>理由</th></tr></thead>
+    <tbody>
+      <tr><td>云主机跑网站 / 应用 / 数据库</td><td><strong>Ubuntu 24.04 LTS</strong> 或 <strong>Debian 13</strong></td><td>资料多、包新、安全更新及时；二者闭眼选都不太会错</td></tr>
+      <tr><td>物理机 / 托管服务器通用</td><td><strong>Debian 13</strong>（或 Ubuntu 24.04 LTS）</td><td>稳定、轻量、生命周期长；硬件驱动在 Ubuntu 上更省心</td></tr>
+      <tr><td>GPU 训练 / 推理</td><td><strong>Ubuntu 24.04 LTS</strong></td><td>NVIDIA 驱动、CUDA、容器运行时官方支持最完整</td></tr>
+      <tr><td>K8s / 企业中间件 / RHEL 兼容</td><td><strong>Rocky Linux 9 或 10</strong></td><td>SELinux、dnf、长生命周期，与 RHEL 生态一致</td></tr>
+      <tr><td>容器基础镜像</td><td><code>debian:stable-slim</code>（或 <code>alpine</code>）</td><td>体积小、漏洞面小；Alpine 注意 musl 兼容性</td></tr>
+      <tr><td>信创 / 政企项目</td><td>openEuler LTS / 麒麟 / 统信（按客户要求）</td><td>合规优先，提前验证软件与 CPU 架构兼容性</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="callout warn">
+  <span class="callout-k">三个别踩的坑</span>
+  <ul>
+    <li><strong>别用已 EOL 的系统</strong>：CentOS 7/8、Ubuntu 20.04（标准支持已于 2025-05 结束）等不再有安全更新，等保与安全检查会直接不合格。</li>
+    <li><strong>别用 CentOS Stream 当生产</strong>：它是 RHEL 的上游滚动预览，不是稳定发行版。</li>
+    <li><strong>别选「最新非 LTS」</strong>：Ubuntu 的临时版本只支持 9 个月，半年后就得升级。</li>
+  </ul>
+</div>
+
+<h2 id="verify">4. 上机先确认版本与 EOL</h2>
+```
+bash 查看当前系统与架构
+cat /etc/os-release
+uname -m            # x86_64 或 aarch64
+uname -r
+# 查看某个软件包的安全更新日期（Debian/Ubuntu 示例）
+apt list --upgradable 2>/dev/null | head -20
+# 检查是否还有 EOL 提示（Ubuntu 可用 ubuntu-advantage / pro 查询）
+pro status 2>/dev/null || true
+```
+<p>选型结论要写进你的运维笔记：<strong>发行版 + 版本 + 预计 EOL 日期 + 升级计划</strong>。例如「Debian 13，预计 2028 年常规支持结束，2028 年 Q1 评估升级到 Debian 14」。</p>
+
+<h2 id="ai">5. 让 AI 帮你选（提示词）</h2>
+```
+text 交给 os-selection Skill
+用 os-selection Skill 帮我做操作系统选型。背景：
+- 机器：托管物理机，8核32G，单卡 RTX 4090，1TB NVMe ×2；
+- 用途：AI 推理 API + 一个 PostgreSQL 数据库 + Caddy 反代；
+- 我的熟悉度：只会 Ubuntu 的 apt 基本操作；
+- 约束：希望至少 3 年不用大版本升级。
+请给出：1) 首选与备选（含版本号）；2) 理由（生命周期、驱动/生态、熟悉度）；3) 该版本需要避免的坑；4) 给出 EOL 提醒日期。
+```
+
+<h2 id="checklist">本章检查清单</h2>
+<ul class="check-list">
+  <li><strong>版本</strong>：选择了仍在支持周期内的 LTS / 稳定版，未使用 EOL 系统。</li>
+  <li><strong>架构</strong>：确认 x86_64 或 arm64，并核对软件兼容性。</li>
+  <li><strong>镜像</strong>：云主机使用云厂商官方镜像；物理机使用官方 ISO 并校验 SHA256。</li>
+  <li><strong>记录</strong>：发行版、版本、EOL 日期、升级计划已写入运维笔记。</li>
+</ul>
+
+<p>系统定好了，下一章装上去——<a href="/high-resource/skills/os-install/">系统安装</a>。</p>

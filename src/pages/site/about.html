@@ -1,0 +1,60 @@
+---
+{
+  "title": "关于本站与免责声明",
+  "summary": "OPC 基建指引的定位、内容原则、引用来源、免责声明、贡献方式与许可协议。",
+  "order": 0,
+  "layout": "page",
+  "tags": ["关于"]
+}
+---
+<div class="callout law">
+  <span class="callout-k">免责声明 · 先读这一段</span>
+  <p>本站是面向个人创业者与独立开发者的<strong>信息整理与经验总结</strong>，不构成法律、财税、投资或安全审计意见。法律法规、监管口径、云厂商价格与产品规则都会变化，<strong>请以主管部门、官方网站和厂商实时页面为准</strong>；涉及许可、备案、税务、诉讼等具体决策，请咨询执业律师、注册会计师或属地主管部门。</p>
+</div>
+
+<h2 id="what">这个站在做什么</h2>
+<p>OPC（One Person Company，一人公司）的典型特征是：<strong>一个人要同时扮演产品、研发、运维、法务、财务和客服</strong>。大公司有平台团队兜底，而 OPC 的基建决策一旦做错——域名实名没做导致备案被拒、安全组把数据库暴露到公网、云账单没有告警、上线三个月才想起来公安备案——代价往往是一个人的现金流和时间。</p>
+<p>本站想解决三件事：</p>
+<ul>
+  <li><strong>路线清楚</strong>：按资源消耗把基建分成「低资源云上起步」和「高资源自托管」两条路线，每一步告诉你做什么、为什么、花多少钱、有什么坑。</li>
+  <li><strong>合规不缺席</strong>：把《网络安全法》《数据安全法》《个人信息保护法》等法律里与 OPC 直接相关的义务，翻译成上线前后可执行的检查项。</li>
+  <li><strong>能上手</strong>：提供成本计算器、上线检查清单，以及可交给 AI 执行的运维 Skill 包，让一个人拥有一个小团队的运维半径。</li>
+</ul>
+
+<h2 id="principles">内容原则</h2>
+<div class="card-grid">
+  <div class="card"><span class="card-k">Principle 01</span><h4>结论先行</h4><p>每章先给判断和清单，再展开解释与命令。能直接抄的配置不写成散文。</p></div>
+  <div class="card"><span class="card-k">Principle 02</span><h4>标注时效与来源</h4><p>法规条文尽量给出法律名称与条文号；价格标注「参考价」并注明需以官网为准；不确定的内容会明说。</p></div>
+  <div class="card"><span class="card-k">Principle 03</span><h4>不替你承担风险</h4><p>所有命令与脚本请先在测试环境验证，生产变更前先备份。AI 生成的方案必须人工复核。</p></div>
+  <div class="card"><span class="card-k">Principle 04</span><h4>开源可修订</h4><p>全部内容托管在 GitHub，接受 Issue 与 PR 纠错。发现过时条款或错误价格，直接提。</p></div>
+</div>
+
+<h2 id="sources">主要参考来源</h2>
+<p>法规与监管信息以官方发布为准，本站重点参考以下渠道（均为外部链接）：</p>
+<ul>
+  <li>中国人大网 ·《中华人民共和国网络安全法》（2025 年修正，2026 年 1 月 1 日施行）：<a href="https://www.cac.gov.cn/2025-12/29/c_1768735112911946.htm" target="_blank" rel="noopener">cac.gov.cn 全文</a>；<a href="http://www.npc.gov.cn/npc/c2/c30834/202510/t20251028_449048.html" target="_blank" rel="noopener">全国人大常委会关于修改《网络安全法》的决定</a></li>
+  <li>国家网信办 · <a href="https://www.cac.gov.cn/" target="_blank" rel="noopener">政策法规与生成式人工智能服务备案信息</a>；<a href="https://beian.cac.gov.cn/" target="_blank" rel="noopener">互联网信息服务算法备案系统</a></li>
+  <li>工业和信息化部 · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">ICP/IP 地址/域名信息备案管理系统</a>；<a href="https://www.miit.gov.cn/zwgk/zcwj/wjfb/tz/art/2023/art_920db564162e4312916a01bed6540ad8.html" target="_blank" rel="noopener">《关于开展移动互联网应用程序备案工作的通知》（工信部信管〔2023〕105 号）</a></li>
+  <li>公安部 · <a href="https://beian.mps.gov.cn/" target="_blank" rel="noopener">全国互联网安全管理服务平台（公安联网备案）</a></li>
+  <li>国家法律法规数据库 · <a href="https://flk.npc.gov.cn/" target="_blank" rel="noopener">公司法、数据安全法、个人信息保护法等法律全文</a></li>
+  <li>云厂商官网价格与文档：阿里云、腾讯云、华为云、京东云等（价格与活动随时调整，本站不保证实时一致）。</li>
+</ul>
+
+<h2 id="contributing">贡献与反馈</h2>
+<ul>
+  <li>发现事实错误、过时法规或失效命令：在 <a href="https://github.com/zhangqi-net/opc/issues" target="_blank" rel="noopener">GitHub Issues</a> 提 Issue，或直接编辑 <code>src/pages/</code> 下对应的源文件后提 PR。</li>
+  <li>每篇文章底部都有「在 GitHub 编辑本页」入口；提交前请在本地运行 <code>npm run build</code>，确认构建通过。</li>
+  <li>新增章节：在 <code>src/pages/&lt;section&gt;/&lt;slug&gt;.html</code> 新建文件，填写 front matter（<code>title</code>、<code>order</code>、<code>summary</code>、<code>tags</code>），再运行构建脚本即可自动出现在侧栏、目录、搜索与站点地图中。</li>
+</ul>
+
+<h2 id="license">许可协议</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>对象</th><th>许可</th><th>含义</th></tr></thead>
+    <tbody>
+      <tr><td>站点文字内容</td><td>CC BY-NC-SA 4.0</td><td>可非商业性转载、改编，需署名并相同方式共享。</td></tr>
+      <tr><td>构建脚本、Skill、模板脚本</td><td>MIT</td><td>可自由用于商业项目，保留版权与许可声明。</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>仓库地址：<a href="https://github.com/zhangqi-net/opc" target="_blank" rel="noopener">github.com/zhangqi-net/opc</a>。</p>

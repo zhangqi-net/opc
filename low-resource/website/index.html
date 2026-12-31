@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>网站搭建：从空服务器到 HTTPS 上线 · OPC 基建指引</title>
+<meta name="description" content="三条建站路线的取舍、可直接复制的 Nginx 配置、免费 HTTPS 证书与自动续期、发布与回滚流程，以及性能与合规的收尾动作。">
+<meta name="author" content="OPC 基建指引">
+<meta name="theme-color" content="#15140F" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2EEE4" media="(prefers-color-scheme: light)">
+<meta property="og:title" content="网站搭建：从空服务器到 HTTPS 上线 · OPC 基建指引">
+<meta property="og:description" content="三条建站路线的取舍、可直接复制的 Nginx 配置、免费 HTTPS 证书与自动续期、发布与回滚流程，以及性能与合规的收尾动作。">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://zhangqi-net.github.io/opc/low-resource/website/">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<script>(function(){try{var t=localStorage.getItem('opc-theme');if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body class="page-chapter" data-root="../../" data-section="low-resource" data-slug="website" data-pagefind-meta="url:low-resource/website/">
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../../" aria-label="OPC 基建指引 首页">
+      <span class="brand-mark" aria-hidden="true"><span>OPC</span></span>
+      <span class="brand-text"><strong>基建指引</strong><small>INFRA HANDBOOK</small></span>
+    </a>
+    <nav class="topnav" aria-label="主导航">
+      <a href="../../low-resource/" class="is-active" aria-current="true">低资源起步</a><a href="../../high-resource/">高资源自托管</a><a href="../../opc/">OPC 创业清单</a><a href="../../tools/">工具与清单</a>
+      <a href="../../about/">关于</a>
+    </nav>
+    <div class="topbar-act">
+      <button class="icon-btn search-btn" type="button" data-search-open aria-label="站内搜索" title="搜索（⌘K / Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="search-hint">搜索</span><kbd>⌘K</kbd>
+      </button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="切换明暗主题" title="切换主题">
+        <svg class="ico-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg><svg class="ico-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <a class="icon-btn" href="https://github.com/zhangqi-net/opc" target="_blank" rel="noopener" aria-label="GitHub 仓库" title="GitHub 仓库"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12.3c0 5.2 3.3 9.6 7.9 11.2.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0C17.6 4.2 18.6 4.5 18.6 4.5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.7 5.6-5.3 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6a11.6 11.6 0 0 0 7.9-11.2A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+    </div>
+  </div>
+</header>
+<div class="readbar" aria-hidden="true"></div>
+<main id="main">
+  <div class="chapter-layout">
+    <aside class="side" aria-label="本章导航">
+  <div class="side-head">
+    <span class="side-badge">01</span>
+    <div><strong>低资源起步</strong><small>CLOUD FIRST</small></div>
+  </div>
+  <nav class="side-nav"><a class="side-link" href="../../low-resource/"><span class="side-no">00</span><span class="side-t">导读</span></a><a class="side-link" href="../../low-resource/domain/"><span class="side-no">01</span><span class="side-t">域名申请</span></a><a class="side-link" href="../../low-resource/icp-filing/"><span class="side-no">02</span><span class="side-t">ICP 与公安备案</span></a><a class="side-link" href="../../low-resource/cloud-host/"><span class="side-no">03</span><span class="side-t">云主机购买</span></a><a class="side-link is-active" href="../../low-resource/website/" aria-current="page"><span class="side-no">04</span><span class="side-t">网站搭建</span></a><a class="side-link" href="../../low-resource/security/"><span class="side-no">05</span><span class="side-t">安全指引</span></a><a class="side-link" href="../../low-resource/database-cache/"><span class="side-no">06</span><span class="side-t">数据库与缓存</span></a></nav>
+  <div class="side-foot">
+    <a href="../../tools/cost-calculator/">成本计算器 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a href="../../tools/checklist/">上线检查清单 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</aside>
+    <article class="article">
+      <nav class="crumbs" aria-label="面包屑"><a href="../../">首页</a><span>/</span><a href="../../low-resource/">低资源起步</a><span>/</span><span>第 04 章</span></nav>
+      <header class="article-head">
+  <p class="kicker">CHAPTER 04 · CLOUD FIRST</p>
+  <h1>网站搭建：从空服务器到 HTTPS 上线</h1>
+  <p class="lede">三条建站路线的取舍、可直接复制的 Nginx 配置、免费 HTTPS 证书与自动续期、发布与回滚流程，以及性能与合规的收尾动作。</p>
+  <div class="meta"><span>约 7 分钟</span><span>更新 2026-12-31</span><span class="tag">Nginx</span><span class="tag">HTTPS</span><span class="tag">建站</span></div>
+</header>
+      <details class="mob-toc"><summary>本页目录 · 7 节</summary><ul><li class="toc-lv2"><a href="#routes">1. 三条路线怎么选</a></li><li class="toc-lv2"><a href="#flow">2. 上线五步</a></li><li class="toc-lv2"><a href="#nginx">3. Nginx 配置：静态站与反向代理</a></li><li class="toc-lv3"><a href="#nginx-static">3.1 静态站配置</a></li><li class="toc-lv3"><a href="#nginx-proxy">3.2 自研应用反向代理</a></li><li class="toc-lv2"><a href="#https">4. HTTPS 证书与自动续期</a></li><li class="toc-lv2"><a href="#release">5. 发布与回滚</a></li><li class="toc-lv2"><a href="#perf">6. 性能与收尾</a></li><li class="toc-lv2"><a href="#checklist">本章检查清单</a></li></ul></details>
+      <div class="prose">
+<p class="lede">云主机买好、备案通过之后，建站本身反而是最简单的一步。真正决定长期维护成本的是<strong>路线选择</strong>：能静态就静态，需要后台就用成熟程序，自研就走容器化 + 反向代理。下面给的三份配置都可以直接抄。</p>
+
+<h2 id="routes">1. 三条路线怎么选</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>路线</th><th>代表方案</th><th>适合</th><th>资源占用</th><th>维护成本</th></tr></thead>
+    <tbody>
+      <tr><td>静态站</td><td>HTML / Astro / Hugo / VitePress，产物交给 Nginx 或对象存储 + CDN</td><td>官网、文档、博客、作品集</td><td>极低（一台 1核1G 足够）</td><td>最低：没有数据库、没有运行时，不怕被拖库</td></tr>
+      <tr><td>建站程序</td><td>WordPress、Typecho、Halo、Ghost</td><td>博客、内容站、小型官网，需要后台编辑</td><td>中（PHP/Java + MySQL，建议 2核4G）</td><td>中：插件与主题漏洞是主要风险，要及时更新</td></tr>
+      <tr><td>自研应用</td><td>Next.js / Nuxt / Node / Python / Go，Docker 运行，Nginx 或 Caddy 反代</td><td>SaaS、工具、小程序后端、AI 应用</td><td>中到高（取决于语言与数据库）</td><td>中：需要发布流程、日志、备份、监控</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="callout tip">
+  <span class="callout-k">选择建议</span>
+  <p>能用静态站解决就<strong>不要引入数据库</strong>；需要后台就先选 WordPress/Typecho 这类有成熟安全更新机制的程序，并坚持每周更新；只有产品逻辑确实无法用现成方案满足时才自研，自研第一天就用 Docker Compose 管理，别在宿主机裸装一堆运行时。</p>
+</div>
+
+<h2 id="flow">2. 上线五步</h2>
+<ol class="steps">
+  <li><strong>解析域名</strong><p>备案通过后，把 <code>@</code> 和 <code>www</code> 的 A 记录指向云主机公网 IP（见<a href="../../low-resource/domain/">第 1 章</a>）。</p></li>
+  <li><strong>安装 Web 服务器与站点文件</strong><p>安装 Nginx，把站点文件放到 <code>/srv/site</code>（静态站）或把应用跑在 <code>127.0.0.1:3000</code>（自研应用）。</p></li>
+  <li><strong>申请 HTTPS 证书</strong><p>用 Let's Encrypt 免费证书（certbot / acme.sh）或云厂商免费证书，配置自动续期——免费证书有效期普遍只有 3 个月或 90 天。</p></li>
+  <li><strong>写 Nginx 配置并 reload</strong><p>80 跳 443、开启 HSTS、反向代理、安全响应头、gzip。改完先用 <code>nginx -t</code> 校验再 reload。</p></li>
+  <li><strong>挂备案号并验证</strong><p>页脚挂上 ICP 与公安备案号；用浏览器与 <code>curl -I</code> 验证证书、跳转、安全头；然后提交搜索引擎。</p></li>
+</ol>
+
+<h2 id="nginx">3. Nginx 配置：静态站与反向代理</h2>
+<p>可直接复制的完整模板在仓库：<a href="https://github.com/zhangqi-net/opc/blob/main/templates/nginx-site.conf" target="_blank" rel="noopener"><code>templates/nginx-site.conf</code></a>（Nginx 静态站 / 反代二选一）与 <a href="https://github.com/zhangqi-net/opc/blob/main/templates/Caddyfile" target="_blank" rel="noopener"><code>templates/Caddyfile</code></a>（Caddy，自动 HTTPS）。先安装基础软件（以下命令适用于 Debian / Ubuntu）：</p>
+<div class="code" data-lang="bash"><span class="code-title">安装 Nginx 与证书工具</span><pre><code>sudo apt update
+sudo apt install -y nginx certbot python3-certbot-nginx rsync</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<h3 id="nginx-static">3.1 静态站配置</h3>
+<div class="code" data-lang="nginx"><span class="code-title">/etc/nginx/sites-available/example.com.conf</span><pre><code># HTTP → HTTPS（保留证书校验路径）
+server {
+    listen 80;
+    listen [::]:80;
+    server_name example.com www.example.com;
+
+    location /.well-known/acme-challenge/ { root /var/www/certbot; }
+    location / { return 301 https://example.com$request_uri; }
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name example.com www.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_session_cache   shared:SSL:10m;
+
+    # 安全响应头
+    add_header Strict-Transport-Security &quot;max-age=31536000; includeSubDomains&quot; always;
+    add_header X-Content-Type-Options &quot;nosniff&quot; always;
+    add_header X-Frame-Options &quot;SAMEORIGIN&quot; always;
+    add_header Referrer-Policy &quot;strict-origin-when-cross-origin&quot; always;
+    server_tokens off;
+
+    root /srv/site;
+    index index.html;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+    gzip_min_length 1024;
+
+    location /assets/ {
+        expires 30d;
+        add_header Cache-Control &quot;public, immutable&quot;;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<h3 id="nginx-proxy">3.2 自研应用反向代理</h3>
+<div class="code" data-lang="nginx"><span class="code-title">反向代理到本机 3000 端口</span><pre><code>server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name app.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/app.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/app.example.com/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+
+    add_header Strict-Transport-Security &quot;max-age=31536000; includeSubDomains&quot; always;
+    add_header X-Content-Type-Options &quot;nosniff&quot; always;
+    add_header X-Frame-Options &quot;SAMEORIGIN&quot; always;
+    server_tokens off;
+    client_max_body_size 20m;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 60s;
+    }
+}</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<p>启用配置并校验：</p>
+<div class="code" data-lang="bash"><span class="code-title">启用站点并重载 Nginx</span><pre><code>sudo ln -s /etc/nginx/sites-available/example.com.conf /etc/nginx/sites-enabled/
+sudo nginx -t &amp;&amp; sudo systemctl reload nginx</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<div class="callout warn">
+  <span class="callout-k">先校验再 reload</span>
+  <p>每次改动 Nginx 配置后都必须 <code>nginx -t</code> 通过再 <code>reload</code>；<code>restart</code> 会断开现有连接。如果改了 SSH 配置则相反：<strong>保留一个已登录会话</strong>，另开窗口验证能登录后再关闭旧会话，避免把自己锁在门外。</p>
+</div>
+
+<h2 id="https">4. HTTPS 证书与自动续期</h2>
+<div class="code" data-lang="bash"><span class="code-title">用 certbot 申请证书并自动改写入 Nginx</span><pre><code>sudo certbot --nginx -d example.com -d www.example.com --redirect
+# 验证自动续期是否可用（不会真的续期）
+sudo certbot renew --dry-run</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<ul>
+  <li>certbot 会自动安装 systemd timer 做续期；用 <code>systemctl list-timers | grep certbot</code> 确认存在。</li>
+  <li>如果使用云厂商免费证书（常见有效期 3 个月），把证书下载后放到固定路径，并配置续期脚本 + reload Nginx；同时用监控记录到期日（少于 14 天告警）。</li>
+  <li>使用 CDN 时，CDN 回源与边缘节点都要配证书；「CDN 证书过期」比源站过期更常见。</li>
+  <li>验证：<code>curl -I https://example.com</code> 看是否有 <code>strict-transport-security</code>，再用 <code>openssl s_client -connect example.com:443 -servername example.com </dev/null 2>/dev/null | openssl x509 -noout -dates</code> 看有效期。</li>
+</ul>
+
+<h2 id="release">5. 发布与回滚</h2>
+<p><strong>静态站</strong>用 rsync 把构建产物推到服务器，简单可靠：</p>
+<div class="code" data-lang="bash"><span class="code-title">本地构建并同步到服务器</span><pre><code>npm run build
+rsync -az --delete ./dist/ deploy@&lt;服务器IP&gt;:/srv/site/</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<p><strong>容器化应用</strong>用 git 拉取并在服务器上重建：</p>
+<div class="code" data-lang="bash"><span class="code-title">服务器上更新并重建</span><pre><code>cd /srv/app
+git pull --ff-only
+docker compose up -d --build
+docker compose ps
+docker compose logs --tail=50 app</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<div class="callout tip">
+  <span class="callout-k">回滚也要能一键</span>
+  <p>发布前给当前版本打标签或保留上一个镜像 tag；出问题先 <code>docker compose up -d</code> 切回上一个 tag，再排查原因。静态站则在同步前把 <code>/srv/site</code> 复制一份带日期的备份（或依赖对象存储版本控制）。<strong>没有回滚方案的发布，不叫上线。</strong></p>
+</div>
+
+<h2 id="perf">6. 性能与收尾</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>动作</th><th>怎么做</th><th>收益</th></tr></thead>
+    <tbody>
+      <tr><td>开启压缩</td><td>Nginx <code>gzip on</code>（或 Caddy 默认压缩）</td><td>文本资源体积减少 60–80%</td></tr>
+      <tr><td>静态资源缓存</td><td>带 hash 的文件设 <code>Cache-Control: public, immutable</code>，有效期 30–365 天</td><td>二次访问几乎不耗带宽</td></tr>
+      <tr><td>图片优化</td><td>压缩为 WebP/AVIF，按显示尺寸出图，加 <code>loading="lazy"</code></td><td>图片往往是首屏最大瓶颈</td></tr>
+      <tr><td>CDN</td><td>静态资源走对象存储 + CDN；国内 CDN 需备案域名</td><td>降低源站带宽与延迟</td></tr>
+      <tr><td>数据库与缓存</td><td>页面缓存、Redis 缓存热点数据</td><td>减少数据库压力（见<a href="../../low-resource/database-cache/">第 6 章</a>）</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="callout note">
+  <span class="callout-k">关于静态托管平台</span>
+  <p>GitHub Pages、Vercel、Cloudflare Pages 这类平台部署静态站很省事，但在境内访问可能不稳定，且<strong>国内 CDN 与对象存储绑定自定义域名通常要求 ICP 备案</strong>。如果目标用户在中国境内，低资源路线的最稳组合仍是「境内轻量主机 + Nginx」或「已备案域名 + 境内对象存储 + CDN」。对象存储的默认域名只适合下载/预览，不应用作网站入口。</p>
+</div>
+<div class="callout warn">
+  <span class="callout-k">上线前别忘了</span>
+  <ul>
+    <li>关闭调试模式与详细错误页，生产环境不要暴露堆栈、版本号、<code>.git</code>、<code>.env</code> 等敏感文件。</li>
+    <li>不要在前端代码或仓库里硬编码密钥、数据库密码、API Key；用环境变量或密钥管理服务。</li>
+    <li>页脚挂好 ICP 备案号 + 公安联网备案号（见<a href="../../low-resource/icp-filing/#footer">第 2 章写法</a>）。</li>
+    <li>给网站加一个可用性拨测（Uptime Kuma、云监控或第三方免费监控），能第一时间知道站点挂了。</li>
+  </ul>
+</div>
+
+<h2 id="checklist">本章检查清单</h2>
+<ul class="check-list">
+  <li><strong>HTTPS</strong>：证书有效、HTTP 301 到 HTTPS、HSTS 已开、自动续期已配置并演练过。</li>
+  <li><strong>Nginx</strong>：<code>nginx -t</code> 通过；<code>server_tokens off</code>；安全响应头齐全。</li>
+  <li><strong>发布</strong>：有一键发布与一键回滚；静态站有版本备份。</li>
+  <li><strong>合规</strong>：备案号正确悬挂；没有暴露调试信息与敏感文件。</li>
+  <li><strong>监控</strong>：有可用性拨测与证书到期提醒。</li>
+</ul>
+
+<p>网站能访问只是及格线，能扛住攻击才算上线——<a href="../../low-resource/security/">第 5 章：安全指引</a>。</p>
+      </div>
+      <div class="article-foot"><a href="https://github.com/zhangqi-net/opc/edit/main/src/pages/low-resource/website.html" target="_blank" rel="noopener">发现错误或过时内容？在 GitHub 编辑本页 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div>
+      <nav class="pager" aria-label="章节翻页"><a class="pager-link is-prev" href="../../low-resource/cloud-host/"><span class="pager-k">← 上一篇</span><strong>云主机购买</strong></a><a class="pager-link is-next" href="../../low-resource/security/"><span class="pager-k">下一篇 →</span><strong>安全指引</strong></a></nav>
+    </article>
+    <aside class="toc" aria-label="本页目录"><p class="toc-title">ON THIS PAGE</p><ul><li class="toc-lv2"><a href="#routes">1. 三条路线怎么选</a></li><li class="toc-lv2"><a href="#flow">2. 上线五步</a></li><li class="toc-lv2"><a href="#nginx">3. Nginx 配置：静态站与反向代理</a></li><li class="toc-lv3"><a href="#nginx-static">3.1 静态站配置</a></li><li class="toc-lv3"><a href="#nginx-proxy">3.2 自研应用反向代理</a></li><li class="toc-lv2"><a href="#https">4. HTTPS 证书与自动续期</a></li><li class="toc-lv2"><a href="#release">5. 发布与回滚</a></li><li class="toc-lv2"><a href="#perf">6. 性能与收尾</a></li><li class="toc-lv2"><a href="#checklist">本章检查清单</a></li></ul></aside>
+  </div>
+</main>
+<footer class="footer">
+  <div class="footer-in">
+    <div class="foot-brand">
+      <span class="brand-mark" aria-hidden="true"><span>OPC</span></span>
+      <p class="foot-title">OPC 基建指引</p>
+      <p class="foot-desc">一人公司的 IT 基础设施手册。写给一个人的全栈基建：从域名备案到托管物理机，从合规底线到 AI 运维。</p>
+      <p class="foot-meta"><a href="https://github.com/zhangqi-net/opc" target="_blank" rel="noopener">GitHub · zhangqi-net/opc <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></p>
+    </div>
+    <div class="foot-col"><h4>低资源起步</h4><a href="../../low-resource/">官网、博客、小工具、MVP —— 一年几百块把站点合法地跑起来</a></div><div class="foot-col"><h4>高资源自托管</h4><a href="../../high-resource/">大带宽、大存储、GPU 与持续高负载 —— 算清账，再决定要不要上金属</a></div><div class="foot-col"><h4>OPC 创业清单</h4><a href="../../opc/">基建之外，一人公司还要搞定主体、合规、收款、合同和获客</a></div><div class="foot-col"><h4>工具与清单</h4><a href="../../tools/">两个可以直接用的交互工具：算账，和检查有没有漏项</a></div>
+    <div class="foot-col"><h4>关于</h4>
+      <a href="../../about/">关于本站与免责声明</a>
+      <a href="../../tools/cost-calculator/">云资源成本计算器</a>
+      <a href="../../tools/checklist/">上线合规检查清单</a>
+      <a href="https://github.com/zhangqi-net/opc/tree/main/skills" target="_blank" rel="noopener">AI 运维 Skill 包 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 OPC 基建指引 · 内容 CC BY-NC-SA 4.0 · 代码 MIT · 更新于 2026-12-31</span>
+    <span>仅供信息参考，不构成法律意见；法规与价格以主管部门和厂商最新公布为准。</span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="search-row">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="search-input" type="search" placeholder="搜索：备案、云主机、等保、Docker、商标…" autocomplete="off" spellcheck="false">
+      <kbd>ESC</kbd>
+    </div>
+    <div class="search-body" id="search-results">
+      <p class="search-empty">输入关键词开始搜索。支持标题、摘要、标签与正文。</p>
+    </div>
+    <div class="search-tip">回车打开第一条 · ↑↓ 选择 · <span>共 <b id="search-count">0</b> 篇内容</span></div>
+  </div>
+</div>
+<script src="../../assets/js/app.js" defer></script>
+</body>
+</html>

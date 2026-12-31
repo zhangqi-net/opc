@@ -1,0 +1,156 @@
+---
+{
+  "navTitle": "用 AI 管理基础设施",
+  "title": "用 AI 管理基础设施：一个人的运维半径",
+  "order": 3,
+  "summary": "AI 能做什么、不能做什么；权限分级与安全红线；六步变更流程；如何把本仓库的 Skill 装进 WorkBuddy / Claude Code 等 Agent，以及三个可直接抄的实战提示词。",
+  "tags": ["AI 运维", "Agent", "Skill", "安全边界"]
+}
+---
+<p class="lede">OPC 的运维瓶颈从来不是「不会敲命令」，而是<strong>没有第二个人帮你复核、没有值班、没有人在半夜三点看告警</strong>。AI Agent 补的正是这个缺口：它能 7×24 读日志、跑巡检、写配置、出回滚方案。但它也会自信地给出错误命令，所以关键不是「让 AI 全权接管」，而是<strong>把 AI 放进一套有边界、有审批、有留痕的流程里</strong>。</p>
+
+<div class="factgrid">
+  <div class="fact"><b>4 级</b><span>操作权限分级（L0–L3）</span></div>
+  <div class="fact"><b>6 步</b><span>每次变更的固定流程</span></div>
+  <div class="fact"><b>5 个</b><span>随仓库分发的 Skill</span></div>
+  <div class="fact"><b>0 个</b><span>应该直接交给 AI 的 root 密码</span></div>
+</div>
+
+<h2 id="can">1. AI 能做什么、不能做什么</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>能交给 AI（效果最好）</th><th>不能交给 AI（必须你把关）</th></tr></thead>
+    <tbody>
+      <tr><td><strong>只读诊断</strong>：读日志、解释报错、定位哪条配置写错、判断磁盘被谁占满</td><td><strong>合规与法律判断</strong>：要不要办证、备案怎么写、数据能不能出境——以主管部门和专业人士意见为准</td></tr>
+      <tr><td><strong>巡检</strong>：按清单检查 SSH、防火墙、证书到期、端口暴露、磁盘与更新状态，输出表格</td><td><strong>不可逆决策</strong>：删数据、重装系统、迁移数据库、更换接入商——要你亲自确认</td></tr>
+      <tr><td><strong>生成配置与脚本</strong>：Nginx、Compose、systemd、备份脚本、巡检脚本，并解释每一行</td><td><strong>无人值守执行高风险操作</strong>：防火墙、SSH、数据库、权限相关变更必须有人在场</td></tr>
+      <tr><td><strong>出方案与回滚</strong>：变更前列出步骤、风险、验证方法与回滚命令</td><td><strong>替你承担 SLA 与责任</strong>：机器挂了、数据丢了、被处罚了，责任主体依然是公司</td></tr>
+      <tr><td><strong>写文档</strong>：把一次排查沉淀成 Runbook、把变更写成变更记录</td><td><strong>理解没告诉它的业务约束</strong>：你脑子里的「这个库不能停」「客户周五要验收」要写进提示词</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="workflow">2. 六步变更流程</h2>
+<ol class="steps">
+  <li><strong>说清目标与约束</strong><p>告诉 Agent：要达成什么、不能动什么、时间窗口、可接受的停机时长、当前机器信息（OS、服务、目录）。把这当成给外包工程师的工单。</p></li>
+  <li><strong>只读诊断优先</strong><p>先让 Agent 只读检查现状并汇报，不允许修改任何文件。绝大多数事故源于「没看清就动手」。</p></li>
+  <li><strong>输出方案 + 风险 + 回滚</strong><p>要求给出：分步命令、每步预期输出、失败时怎么回滚、需要提前做哪些备份或快照、哪些步骤需要人工确认。</p></li>
+  <li><strong>人工确认</strong><p>你逐条看命令，尤其注意删除、覆盖、<code>chmod/chown</code>、防火墙、SSH、数据库写操作。看不懂的命令让 AI 解释清楚再执行。</p></li>
+  <li><strong>执行并留痕</strong><p>优先执行脚本而不是逐条粘贴；保留完整输出与退出码；把变更写入变更日志（或 git commit）。</p></li>
+  <li><strong>验证并沉淀</strong><p>按预先定义的验收项检查；失败就回滚；成功后把这次操作写成 Runbook，重复三次以上就沉淀为 Skill。</p></li>
+</ol>
+<div class="callout tip">
+  <span class="callout-k">一句好用的开场约束</span>
+  <p>「接下来你将通过 SSH 操作一台生产服务器。规则：① 先只读检查并汇报，不要修改；② 任何写入操作前先列出命令、影响范围、回滚方法，等我回复『确认』；③ 禁止执行 <code>rm -rf</code>、<code>mkfs</code>、<code>dd</code>、批量 <code>chmod/chown</code>、直接改防火墙与 sshd 除非我明确要求；④ 每一步输出实际结果，失败立即停止并说明原因。」</p>
+</div>
+
+<h2 id="levels">3. 权限分级与安全红线</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>级别</th><th>例子</th><th>规则</th></tr></thead>
+    <tbody>
+      <tr><td>L0 只读</td><td>看日志、磁盘、进程、配置、证书、监控</td><td>可随时执行，无需审批</td></tr>
+      <tr><td>L1 低风险变更</td><td>更新系统包、重启单个容器、清理临时文件、写静态文件</td><td>可让 Agent 执行，但需记录变更日志，执行前确认有备份</td></tr>
+      <tr><td>L2 中风险变更</td><td>改 Nginx / Compose 配置、升级数据库小版本、调防火墙规则</td><td>必须先快照 / 备份 + 输出回滚方案 + 你明确回复「确认」</td></tr>
+      <tr><td>L3 高风险变更</td><td>改 sshd 配置、重装系统、删库/删卷、迁移数据、动云账号权限</td><td>保留已登录会话、先快照、你亲自执行或逐步确认；禁止无人值守</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="callout warn">
+  <span class="callout-k">四条红线</span>
+  <ul>
+    <li><strong>不要给 AI 一个 root 交互 shell 长期挂着。</strong>给它一个专用的 <code>deploy</code> 运维账号，日常操作用普通用户 + <code>sudo</code>；高风险命令由你手动执行。但要知道：<strong>能跑 Docker 的账号事实上等价于 root</strong>（docker 组权限），所以真正的安全来自备份、审批与留痕，而不是幻想权限隔离。</li>
+    <li><strong>不要把生产密钥粘贴进不可信的对话或工具。</strong>让 Agent 用「读取服务器上的 <code>/etc/…</code>」或环境变量名代替明文密钥；确实要提供时，用一次性的、最小权限的凭据，用完即轮换。</li>
+    <li><strong>没有备份 / 快照，不允许执行任何破坏性操作。</strong>包括 <code>docker compose down -v</code>、<code>DROP</code>、<code>rm</code>、清空对象存储桶。</li>
+    <li><strong>AI 的输出不是合规依据。</strong>涉及法律义务、备案材料、等保结论，以官方口径与专业人士意见为准。</li>
+  </ul>
+</div>
+
+<h2 id="install">4. 把 Skill 装进你的 Agent</h2>
+<p>本仓库的 <a href="https://github.com/zhangqi-net/opc/tree/main/skills" target="_blank" rel="noopener"><code>skills/</code></a> 目录按通用 Agent Skill 规范组织：每个技能一个文件夹，包含 <code>SKILL.md</code>（何时使用、步骤、检查清单、红线）以及可选的 <code>scripts/</code>、<code>templates/</code>。先克隆仓库：</p>
+```
+bash 克隆仓库
+git clone https://github.com/zhangqi-net/opc.git
+cd opc
+ls skills
+# opc-infra  os-selection  os-install  os-baseline  service-setup
+```
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Agent / 工具</th><th>安装方式</th><th>生效位置</th></tr></thead>
+    <tbody>
+      <tr><td>WorkBuddy（用户级）</td><td><code>mkdir -p ~/.workbuddy/skills &amp;&amp; cp -r skills/* ~/.workbuddy/skills/</code></td><td>所有项目的会话都可调用</td></tr>
+      <tr><td>WorkBuddy（项目级）</td><td><code>mkdir -p .workbuddy/skills &amp;&amp; cp -r skills/* .workbuddy/skills/</code></td><td>仅当前项目</td></tr>
+      <tr><td>Claude Code</td><td><code>mkdir -p ~/.claude/skills &amp;&amp; cp -r skills/* ~/.claude/skills/</code></td><td>用户级技能目录</td></tr>
+      <tr><td>其他 Agent（Codex、Cursor、自建脚本等）</td><td>把 <code>skills/opc-infra/SKILL.md</code> 作为入口写进 <code>AGENTS.md</code> / 系统提示 / 规则文件，让它按需读取子技能</td><td>由你的 Agent 框架决定</td></tr>
+    </tbody>
+  </table>
+</div>
+<p><code>opc-infra</code> 是总入口：它说明每个子 Skill 什么时候用、如何路由，以及所有技能共享的安全约束（先只读、先备份、dry-run、变更留痕）。子 Skill 负责具体任务：</p>
+<div class="table-wrap compact">
+  <table>
+    <thead><tr><th>Skill</th><th>解决什么问题</th></tr></thead>
+    <tbody>
+      <tr><td><code>os-selection</code></td><td>按负载选发行版与版本，检查 EOL，给结论</td></tr>
+      <tr><td><code>os-install</code></td><td>云主机重装 / 物理机 U 盘安装 / 分区方案 / 首次登录验收</td></tr>
+      <tr><td><code>os-baseline</code></td><td>SSH、用户、防火墙、自动更新、fail2ban、日志、Docker 基线（带脚本）</td></tr>
+      <tr><td><code>service-setup</code></td><td>Caddy + 应用 + PostgreSQL + Redis + Uptime Kuma 的 Compose 栈与备份</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="examples">5. 三个可以直接抄的实战提示词</h2>
+<h3 id="ex-audit">5.1 只读巡检</h3>
+```
+text 只读巡检提示词
+请用 opc-infra 的 os-baseline 检查清单，对这台服务器做一次只读巡检：
+1) SSH：PermitRootLogin / PasswordAuthentication / AllowUsers 的实际生效值；
+2) 防火墙：ufw 或 firewalld 状态、已放行端口，以及 docker ps 暴露的端口是否有 0.0.0.0 绑定；
+3) 更新：unattended-upgrades 或 dnf-automatic 是否启用，最近一次安全更新日期；
+4) 资源：磁盘使用率、内存与 swap、inode、前 5 大目录；
+5) 证书：本机 Nginx / Caddy 使用的证书到期日；
+6) 日志：journald 是否持久化、Nginx 日志保留策略。
+只读，不要修改任何文件。输出表格：检查项 | 当前状态 | 是否合规 | 修复建议。
+```
+<h3 id="ex-compose">5.2 生成并评审服务栈</h3>
+```
+text 生成 Compose 提示词
+用 service-setup 的模板，为我的应用生成 /opt/stacks/app 下的 docker-compose.yml 与 .env.example：
+- 组件：Caddy（自动 HTTPS，域名 app.example.com）+ 应用（镜像 myapp:latest，监听 3000）+ PostgreSQL 16 + Redis 7 + Uptime Kuma；
+- 要求：数据库与 Redis 不映射公网端口；数据卷独立命名；所有服务加 healthcheck 与 restart: unless-stopped；
+- 输出后逐条评审：端口暴露、密码来源、数据持久化、备份方式、失败时的回滚步骤。
+先给方案，等我确认后再创建文件。
+```
+<h3 id="ex-disk">5.3 磁盘告警排查</h3>
+```
+text 磁盘排查提示词
+服务器磁盘使用率告警（/ 已用 91%）。请只读排查并给出结论：
+1) du -xh --max-depth=2 / 找出大目录（跳过 /proc /sys）；
+2) journalctl --disk-usage 与 /var/log 各文件大小；
+3) docker system df 查看镜像、容器、卷占用；
+4) 列出大于 200MB 的日志与备份文件。
+告诉我哪些可以安全清理、哪些必须先备份，并给出带 --dry-run 或预览效果的清理命令，不要直接执行。
+```
+<h2 id="audit">6. 留痕与兜底</h2>
+<ul>
+  <li><strong>变更日志</strong>：每次 L1 以上变更，在 <code>/var/log/opc-changes.log</code> 追加一行：时间、操作者（你 / Agent 会话）、变更内容、原因、回滚方式。一个 5 行的 shell 函数就能做到。</li>
+  <li><strong>配置进 Git</strong>：<code>/opt/stacks</code> 用 git 管理，每次改动 <code>git commit</code>，回滚就是 <code>git checkout</code>；<code>.env</code> 不进仓库。</li>
+  <li><strong>快照先行</strong>：L2/L3 变更前给云主机打快照，或对关键目录做 <code>tar</code> 备份并 <code>scp</code> 到本地。</li>
+  <li><strong>管理通道收口</strong>：SSH 只允许密钥 + 指定 IP；出差/多网络环境下用 Tailscale / WireGuard 组网后只监听内网，不要在公网开 22 给全世界。</li>
+  <li><strong>每周复盘</strong>：让 Agent 汇总本周的变更日志、告警与巡检结果，生成一页周报，发现重复问题就写成 Skill。</li>
+</ul>
+<div class="callout law">
+  <span class="callout-k">AI 也要合规</span>
+  <p>用 AI 处理生产数据时同样受《个人信息保护法》《数据安全法》约束：不要把含个人信息的日志、数据库导出或密钥发给未评估的第三方服务；向用户提供生成式 AI 功能时，按<a href="/opc/compliance/#ai">合规地图 · AI 应用专项</a>判断是否需要大模型备案或登记。</p>
+</div>
+
+<h2 id="checklist">本章检查清单</h2>
+<ul class="check-list">
+  <li><strong>账号</strong>：AI 使用专用运维账号（非 root）；sudo 范围最小化；知道 docker 组等价 root。</li>
+  <li><strong>流程</strong>：每次变更都走「只读诊断 → 方案与回滚 → 确认 → 执行 → 验证 → 留痕」。</li>
+  <li><strong>Skill</strong>：<code>skills/</code> 已装进你的 Agent，能通过 <code>opc-infra</code> 路由到子技能。</li>
+  <li><strong>留痕</strong>：变更日志已启用；<code>/opt/stacks</code> 已纳入 git。</li>
+  <li><strong>兜底</strong>：L2/L3 变更前有快照或备份；应急预案里写了「AI 误操作」的回滚步骤。</li>
+</ul>
+
+<p>接下来进入具体技能：<a href="/high-resource/skills/os-selection/">Skill 01 · OS 选型</a>。</p>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>云资源成本核算：先拆账单，再谈省钱 · OPC 基建指引</title>
+<meta name="description" content="把云账单拆成 9 类科目、找出隐藏费用、算清单用户单位成本，最后用五个降本杠杆把固定支出压下来。">
+<meta name="author" content="OPC 基建指引">
+<meta name="theme-color" content="#15140F" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2EEE4" media="(prefers-color-scheme: light)">
+<meta property="og:title" content="云资源成本核算：先拆账单，再谈省钱 · OPC 基建指引">
+<meta property="og:description" content="把云账单拆成 9 类科目、找出隐藏费用、算清单用户单位成本，最后用五个降本杠杆把固定支出压下来。">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://zhangqi-net.github.io/opc/high-resource/cost-accounting/">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<script>(function(){try{var t=localStorage.getItem('opc-theme');if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body class="page-chapter" data-root="../../" data-section="high-resource" data-slug="cost-accounting" data-pagefind-meta="url:high-resource/cost-accounting/">
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../../" aria-label="OPC 基建指引 首页">
+      <span class="brand-mark" aria-hidden="true"><span>OPC</span></span>
+      <span class="brand-text"><strong>基建指引</strong><small>INFRA HANDBOOK</small></span>
+    </a>
+    <nav class="topnav" aria-label="主导航">
+      <a href="../../low-resource/">低资源起步</a><a href="../../high-resource/" class="is-active" aria-current="true">高资源自托管</a><a href="../../opc/">OPC 创业清单</a><a href="../../tools/">工具与清单</a>
+      <a href="../../about/">关于</a>
+    </nav>
+    <div class="topbar-act">
+      <button class="icon-btn search-btn" type="button" data-search-open aria-label="站内搜索" title="搜索（⌘K / Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="search-hint">搜索</span><kbd>⌘K</kbd>
+      </button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="切换明暗主题" title="切换主题">
+        <svg class="ico-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg><svg class="ico-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <a class="icon-btn" href="https://github.com/zhangqi-net/opc" target="_blank" rel="noopener" aria-label="GitHub 仓库" title="GitHub 仓库"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12.3c0 5.2 3.3 9.6 7.9 11.2.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0C17.6 4.2 18.6 4.5 18.6 4.5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.7 5.6-5.3 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6a11.6 11.6 0 0 0 7.9-11.2A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+    </div>
+  </div>
+</header>
+<div class="readbar" aria-hidden="true"></div>
+<main id="main">
+  <div class="chapter-layout">
+    <aside class="side" aria-label="本章导航">
+  <div class="side-head">
+    <span class="side-badge">02</span>
+    <div><strong>高资源自托管</strong><small>METAL &amp; AI OPS</small></div>
+  </div>
+  <nav class="side-nav"><a class="side-link" href="../../high-resource/"><span class="side-no">00</span><span class="side-t">导读</span></a><a class="side-link is-active" href="../../high-resource/cost-accounting/" aria-current="page"><span class="side-no">01</span><span class="side-t">云资源成本核算</span></a><a class="side-link" href="../../high-resource/cloud-vs-selfhost/"><span class="side-no">02</span><span class="side-t">云 vs 托管 TCO</span></a><a class="side-link" href="../../high-resource/ai-ops/"><span class="side-no">03</span><span class="side-t">用 AI 管理基础设施</span></a><a class="side-link" href="../../high-resource/skills/os-selection/"><span class="side-no">04</span><span class="side-t">OS 选型</span></a><a class="side-link" href="../../high-resource/skills/os-install/"><span class="side-no">05</span><span class="side-t">系统安装</span></a><a class="side-link" href="../../high-resource/skills/os-baseline/"><span class="side-no">06</span><span class="side-t">OS 基础配置</span></a><a class="side-link" href="../../high-resource/skills/service-setup/"><span class="side-no">07</span><span class="side-t">服务搭建</span></a></nav>
+  <div class="side-foot">
+    <a href="../../tools/cost-calculator/">成本计算器 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a href="../../tools/checklist/">上线检查清单 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</aside>
+    <article class="article">
+      <nav class="crumbs" aria-label="面包屑"><a href="../../">首页</a><span>/</span><a href="../../high-resource/">高资源自托管</a><span>/</span><span>第 01 章</span></nav>
+      <header class="article-head">
+  <p class="kicker">CHAPTER 01 · METAL &amp; AI OPS</p>
+  <h1>云资源成本核算：先拆账单，再谈省钱</h1>
+  <p class="lede">把云账单拆成 9 类科目、找出隐藏费用、算清单用户单位成本，最后用五个降本杠杆把固定支出压下来。</p>
+  <div class="meta"><span>约 7 分钟</span><span>更新 2026-12-31</span><span class="tag">成本核算</span><span class="tag">FinOps</span><span class="tag">单位经济</span></div>
+</header>
+      <details class="mob-toc"><summary>本页目录 · 7 节</summary><ul><li class="toc-lv2"><a href="#categories">1. 九个成本科目</a></li><li class="toc-lv2"><a href="#example">2. 拆一张 3,000 元的月账单</a></li><li class="toc-lv2"><a href="#unit-economics">3. 单位经济：把账单摊到每个用户头上</a></li><li class="toc-lv2"><a href="#levers">4. 五个降本杠杆</a></li><li class="toc-lv2"><a href="#sop">5. 每月对账 SOP（30 分钟版）</a></li><li class="toc-lv2"><a href="#template">6. 核算表长什么样</a></li><li class="toc-lv2"><a href="#checklist">本章检查清单</a></li></ul></details>
+      <div class="prose">
+<p class="lede">云账单最危险的地方不是贵，而是<strong>看不懂</strong>：月底收到一笔总数，不知道哪项在涨、哪项是浪费、哪项马上要超量。高资源路线的第一课不是买服务器，而是把你的云账单拆到「每一类资源、每一个业务」都能对得上号。</p>
+
+<div class="factgrid">
+  <div class="fact"><b>9 类</b><span>云资源成本科目</span></div>
+  <div class="fact"><b>3 个月</b><span>判断趋势的最短周期</span></div>
+  <div class="fact"><b>1 小时</b><span>每月对账的固定动作</span></div>
+  <div class="fact"><b>≤ 30%</b><span>多数小团队可优化的浪费比例</span></div>
+</div>
+
+<h2 id="categories">1. 九个成本科目</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>科目</th><th>包含什么</th><th>常见计费单位</th><th>最容易忽略的点</th></tr></thead>
+    <tbody>
+      <tr><td>计算</td><td>云主机、裸金属、容器实例、函数计算</td><td>元/小时、元/月</td><td>关机不释放仍收云盘与 IP 费；按量实例忘记释放</td></tr>
+      <tr><td>存储</td><td>系统盘/数据盘、对象存储、文件存储</td><td>元/GB/月</td><td>对象存储的请求费、取回费、最小计费单位；云盘扩容不退</td></tr>
+      <tr><td>网络</td><td>公网带宽、流量、弹性 IP、NAT、负载均衡、跨区流量</td><td>元/Mbps/月、元/GB</td><td>流量超量单价；跨可用区/跨地域流量；闲置 EIP</td></tr>
+      <tr><td>数据库</td><td>RDS、只读实例、备份空间超出部分</td><td>元/月、元/GB</td><td>备份保留超出免费额度；高可用版是基础版两倍价</td></tr>
+      <tr><td>缓存</td><td>Redis / Memcached 实例</td><td>元/月</td><td>买了大规格但内存使用率长期低于 20%</td></tr>
+      <tr><td>CDN</td><td>CDN 流量、HTTPS 请求数</td><td>元/GB、元/万次</td><td>缓存命中率低导致回源流量另算；HTTPS 请求单独计费</td></tr>
+      <tr><td>安全</td><td>WAF、DDoS 高防、堡垒机、证书</td><td>元/月</td><td>按套餐买但只用了基础功能；免费证书过期未续</td></tr>
+      <tr><td>可观测</td><td>日志服务、监控、APM、拨测</td><td>元/GB、元/月</td><td>日志不设保留期，越写越多，费用悄悄超过主机</td></tr>
+      <tr><td>其他</td><td>快照、镜像、Windows License、带宽包</td><td>元/GB、元/月</td><td>快照从不清理；老镜像与自定义镜像一直保留</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="example">2. 拆一张 3,000 元的月账单</h2>
+<p>下面是一个典型的「小 SaaS + 内容站」月度账单示例（数字为示意，量级参考主流云厂商公开价）。拆开之后，结论往往和直觉相反。</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>科目</th><th>明细</th><th>月费用</th><th>占比</th><th>判断</th></tr></thead>
+    <tbody>
+      <tr><td>计算</td><td>应用云主机 2 台 × ¥280</td><td>¥560</td><td>18.7%</td><td>CPU 平均利用率 12%，其中 1 台可合并</td></tr>
+      <tr><td>数据库</td><td>RDS 2核4G 基础版</td><td>¥680</td><td>22.7%</td><td>最大单项，数据量仅 6GB</td></tr>
+      <tr><td>缓存</td><td>Redis 1G</td><td>¥180</td><td>6.0%</td><td>使用率 15%，可降配或同机自建</td></tr>
+      <tr><td>存储</td><td>云盘 240GB × ¥0.5</td><td>¥120</td><td>4.0%</td><td>正常</td></tr>
+      <tr><td>带宽</td><td>固定带宽 5M</td><td>¥115</td><td>3.8%</td><td>正常</td></tr>
+      <tr><td>流量</td><td>超量流量 300GB × ¥0.8</td><td>¥240</td><td>8.0%</td><td>图片未走 CDN，可优化</td></tr>
+      <tr><td>CDN</td><td>1.8TB × ¥0.2</td><td>¥360</td><td>12.0%</td><td>缓存命中率 71%，有提升空间</td></tr>
+      <tr><td>对象存储</td><td>700GB + 请求费</td><td>¥85</td><td>2.8%</td><td>有 400GB 是半年未访问的旧备份</td></tr>
+      <tr><td>快照</td><td>500GB 保留 30 天</td><td>¥60</td><td>2.0%</td><td>无保留策略，持续增长</td></tr>
+      <tr><td>日志服务</td><td>写入 150GB / 月，无保留期</td><td>¥150</td><td>5.0%</td><td>调试日志混入生产，浪费</td></tr>
+      <tr><td>WAF</td><td>基础版套餐</td><td>¥300</td><td>10.0%</td><td>按需保留，但先确认是否用上规则</td></tr>
+      <tr><td>其他</td><td>EIP、监控、短信</td><td>¥150</td><td>5.0%</td><td>有 1 个闲置 EIP</td></tr>
+      <tr><td><strong>合计</strong></td><td></td><td><strong>¥3,000</strong></td><td><strong>100%</strong></td><td></td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="callout">
+  <span class="callout-k">拆完账单后看到的四件事</span>
+  <ul>
+    <li><strong>计算只占 19%</strong>，但大家讨论「云贵」时总盯着主机价格——真正的大头在数据库（23%）、CDN + 流量（20%）和安全/可观测（15%）。</li>
+    <li><strong>可优化项约 ¥600–900 / 月</strong>（合并一台主机、缓存降配、清理旧备份与快照、日志设保留期），占账单 20–30%。</li>
+    <li><strong>流量类支出会随用户增长线性上涨</strong>，而计算可以靠包年锁价；所以流量优化（CDN 命中率、图片压缩）是长期最划算的动作。</li>
+    <li>数据库 680 元/月、6GB 数据：如果自建 PostgreSQL 跑在同一台 4核8G 主机上，云账单可能降到 1,500 元以内——这正是需要做<a href="../../high-resource/cloud-vs-selfhost/">云 vs 托管 TCO 对比</a>的信号。</li>
+  </ul>
+</div>
+
+<h2 id="unit-economics">3. 单位经济：把账单摊到每个用户头上</h2>
+<p>总成本没有意义，<strong>单位成本</strong>才有。至少算三个数：</p>
+<div class="callout cost">
+  <span class="callout-k">三个公式</span>
+  <ul>
+    <li><strong>单用户月成本</strong> = 月度云总成本 ÷ 月活跃用户数</li>
+    <li><strong>单请求成本</strong> =（计算 + 网络 + 数据库 + 缓存）÷ 月请求总数</li>
+    <li><strong>云成本占收入比</strong> = 月云成本 ÷ 月经常性收入（MRR）；SaaS 健康区间通常希望长期控制在 10–20% 以内</li>
+  </ul>
+</div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>指标</th><th>当前</th><th>如果月活翻倍</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>月云成本</td><td>¥3,000</td><td>约 ¥4,500（+50%）</td><td>计算与数据库可复用，流量类近似线性增长</td></tr>
+      <tr><td>月活跃用户</td><td>1,500</td><td>3,000</td><td>—</td></tr>
+      <tr><td>单用户月成本</td><td>¥2.00</td><td>¥1.50</td><td>规模效应来自固定成本被摊薄</td></tr>
+      <tr><td>客单价（MRR / 用户）</td><td>¥29</td><td>¥29</td><td>—</td></tr>
+      <tr><td>云成本占收入比</td><td>6.9%</td><td>5.2%</td><td>健康；若超过 25% 就要审视架构与定价</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>单位成本还能帮你判断「该不该上自托管」：如果流量类成本占账单 40% 以上、且每月都能用满，托管物理机的固定带宽与机位费会显著改变成本曲线。</p>
+
+<h2 id="levers">4. 五个降本杠杆</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>杠杆</th><th>怎么做</th><th>预计效果</th><th>注意</th></tr></thead>
+    <tbody>
+      <tr><td>清理闲置</td><td>按量实例、未挂载云盘、闲置 EIP、无人访问的测试机；设标签 <code>owner=</code>、<code>env=</code>，每月扫描</td><td>10–15%</td><td>先确认是否有人用，删除前打快照</td></tr>
+      <tr><td>选对计费方式</td><td>稳定负载 1–3 年包年或节省计划；数据库/RDS 包年；夜间可中断任务用抢占式实例</td><td>20–50%（相对按量）</td><td>锁定前确认业务生命周期，别为「可能长期」买单</td></tr>
+      <tr><td>存储分层</td><td>对象存储生命周期转低频/归档；快照保留 7–14 天；旧备份设过期；日志设保留期</td><td>5–15%</td><td>归档存储有取回费与时长限制</td></tr>
+      <tr><td>流量优化</td><td>提高 CDN 命中率、图片转 WebP、开启压缩、大文件走对象存储、按流量 vs 固定带宽择低</td><td>10–25%（流量类）</td><td>CDN 回源流量与 HTTPS 请求费也要算进单价</td></tr>
+      <tr><td>架构收敛</td><td>合并低利用率实例；小站用 SQLite 或同机数据库；定时任务用函数计算/宿主机 cron</td><td>10–30%</td><td>别把关键系统合并到没有备份的单点</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="sop">5. 每月对账 SOP（30 分钟版）</h2>
+<ol class="steps">
+  <li><strong>导出账单明细（5 分钟）</strong><p>在云厂商「费用中心 → 账单明细」按产品与标签导出 CSV；打开本月与上月对比，标出涨幅 &gt; 20% 的科目。</p></li>
+  <li><strong>填进核算表（10 分钟）</strong><p>按 9 类科目汇总，记录月活、MRR、单用户成本。模板可直接用仓库里的 <a href="https://github.com/zhangqi-net/opc/blob/main/templates/cost-model.csv" target="_blank" rel="noopener"><code>templates/cost-model.csv</code></a>。</p></li>
+  <li><strong>找异常（5 分钟）</strong><p>看三类异常：新增的收费项、流量或存储的突然增长、用量极低但规格不低的实例。用云监控核对利用率。</p></li>
+  <li><strong>做决策（5 分钟）</strong><p>写下三条行动：降配 / 清理 / 优化配置，指定负责人（只有你）与完成日期。</p></li>
+  <li><strong>更新预算告警（5 分钟）</strong><p>把月度预算告警设在「上月实际 × 1.15」；流量、CDN、日志各设一条独立告警。</p></li>
+</ol>
+
+<h2 id="template">6. 核算表长什么样</h2>
+<div class="table-wrap compact">
+  <table>
+    <thead><tr><th>月份</th><th>计算</th><th>存储</th><th>网络</th><th>数据库</th><th>缓存</th><th>CDN</th><th>安全</th><th>可观测</th><th>其他</th><th>合计</th><th>MAU</th><th>单用户成本</th></tr></thead>
+    <tbody>
+      <tr><td>2026-10</td><td>560</td><td>205</td><td>355</td><td>680</td><td>180</td><td>360</td><td>300</td><td>150</td><td>210</td><td>3,000</td><td>1,500</td><td>2.00</td></tr>
+      <tr><td>2026-11</td><td>560</td><td>210</td><td>390</td><td>680</td><td>180</td><td>400</td><td>300</td><td>165</td><td>215</td><td>3,100</td><td>1,620</td><td>1.91</td></tr>
+      <tr><td>2026-12</td><td>280</td><td>190</td><td>250</td><td>680</td><td>60</td><td>300</td><td>300</td><td>90</td><td>150</td><td>2,300</td><td>1,800</td><td>1.28</td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="calc-note">示例中 12 月执行了「合并主机、缓存降配、日志设保留期、清理旧快照」四项优化。你的表头可以按业务增删，但<strong>至少连续记录 3 个月</strong>才有决策价值。</p>
+
+<div class="callout tip">
+  <span class="callout-k">把账算到机器上</span>
+  <p>下一步用<a href="../../tools/cost-calculator/">云资源成本计算器</a>，把你真实的月账单填进「云上」一栏，再填一台物理机的采购、托管、带宽、电力与运维时间，直接看 12 / 24 / 36 个月的累计曲线和盈亏平衡点。</p>
+</div>
+
+<h2 id="checklist">本章检查清单</h2>
+<ul class="check-list">
+  <li><strong>账单已拆解</strong>：9 类科目逐项有数，能指认每个大项的来源。</li>
+  <li><strong>隐藏费用已核对</strong>：流量超量、快照、对象存储请求费、日志保留、备份空间、闲置 EIP。</li>
+  <li><strong>单位经济已计算</strong>：单用户月成本、单请求成本、云成本占收入比。</li>
+  <li><strong>已完成一次优化</strong>：至少落地一项降本杠杆，并记录前后对比。</li>
+  <li><strong>预算告警已设置</strong>：月度总预算 + 流量 + CDN 各一条。</li>
+  <li><strong>连续记录</strong>：已连续记录 3 个月并形成趋势判断。</li>
+</ul>
+
+<p>账拆清楚了，下一步回答「到底要不要自己买机器」——<a href="../../high-resource/cloud-vs-selfhost/">云主机 vs 托管物理机：TCO 与决策</a>。</p>
+      </div>
+      <div class="article-foot"><a href="https://github.com/zhangqi-net/opc/edit/main/src/pages/high-resource/cost-accounting.html" target="_blank" rel="noopener">发现错误或过时内容？在 GitHub 编辑本页 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div>
+      <nav class="pager" aria-label="章节翻页"><a class="pager-link is-prev" href="../../high-resource/"><span class="pager-k">← 上一篇</span><strong>路线总览</strong></a><a class="pager-link is-next" href="../../high-resource/cloud-vs-selfhost/"><span class="pager-k">下一篇 →</span><strong>云 vs 托管 TCO</strong></a></nav>
+    </article>
+    <aside class="toc" aria-label="本页目录"><p class="toc-title">ON THIS PAGE</p><ul><li class="toc-lv2"><a href="#categories">1. 九个成本科目</a></li><li class="toc-lv2"><a href="#example">2. 拆一张 3,000 元的月账单</a></li><li class="toc-lv2"><a href="#unit-economics">3. 单位经济：把账单摊到每个用户头上</a></li><li class="toc-lv2"><a href="#levers">4. 五个降本杠杆</a></li><li class="toc-lv2"><a href="#sop">5. 每月对账 SOP（30 分钟版）</a></li><li class="toc-lv2"><a href="#template">6. 核算表长什么样</a></li><li class="toc-lv2"><a href="#checklist">本章检查清单</a></li></ul></aside>
+  </div>
+</main>
+<footer class="footer">
+  <div class="footer-in">
+    <div class="foot-brand">
+      <span class="brand-mark" aria-hidden="true"><span>OPC</span></span>
+      <p class="foot-title">OPC 基建指引</p>
+      <p class="foot-desc">一人公司的 IT 基础设施手册。写给一个人的全栈基建：从域名备案到托管物理机，从合规底线到 AI 运维。</p>
+      <p class="foot-meta"><a href="https://github.com/zhangqi-net/opc" target="_blank" rel="noopener">GitHub · zhangqi-net/opc <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></p>
+    </div>
+    <div class="foot-col"><h4>低资源起步</h4><a href="../../low-resource/">官网、博客、小工具、MVP —— 一年几百块把站点合法地跑起来</a></div><div class="foot-col"><h4>高资源自托管</h4><a href="../../high-resource/">大带宽、大存储、GPU 与持续高负载 —— 算清账，再决定要不要上金属</a></div><div class="foot-col"><h4>OPC 创业清单</h4><a href="../../opc/">基建之外，一人公司还要搞定主体、合规、收款、合同和获客</a></div><div class="foot-col"><h4>工具与清单</h4><a href="../../tools/">两个可以直接用的交互工具：算账，和检查有没有漏项</a></div>
+    <div class="foot-col"><h4>关于</h4>
+      <a href="../../about/">关于本站与免责声明</a>
+      <a href="../../tools/cost-calculator/">云资源成本计算器</a>
+      <a href="../../tools/checklist/">上线合规检查清单</a>
+      <a href="https://github.com/zhangqi-net/opc/tree/main/skills" target="_blank" rel="noopener">AI 运维 Skill 包 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 OPC 基建指引 · 内容 CC BY-NC-SA 4.0 · 代码 MIT · 更新于 2026-12-31</span>
+    <span>仅供信息参考，不构成法律意见；法规与价格以主管部门和厂商最新公布为准。</span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="search-row">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="search-input" type="search" placeholder="搜索：备案、云主机、等保、Docker、商标…" autocomplete="off" spellcheck="false">
+      <kbd>ESC</kbd>
+    </div>
+    <div class="search-body" id="search-results">
+      <p class="search-empty">输入关键词开始搜索。支持标题、摘要、标签与正文。</p>
+    </div>
+    <div class="search-tip">回车打开第一条 · ↑↓ 选择 · <span>共 <b id="search-count">0</b> 篇内容</span></div>
+  </div>
+</div>
+<script src="../../assets/js/app.js" defer></script>
+</body>
+</html>

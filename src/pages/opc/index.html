@@ -1,0 +1,82 @@
+---
+{
+  "navTitle": "OPC 全景",
+  "title": "一页看懂 OPC 全貌",
+  "order": 0,
+  "summary": "基础设施只是其中一块。用一张表看清一人公司要搞定的八件事、30 天启动路线和首年成本结构，避免一上来就陷进技术细节。",
+  "tags": ["OPC", "全景", "路线图"]
+}
+---
+<p class="lede">很多技术背景的 OPC 会把 90% 的精力花在「把东西做出来」，然后卡在<strong>备案、收款、开票、合同、商标</strong>这些不写代码但要命的事上。这一章用一张表和一条 30 天路线，把一人公司真正要搞定的八件事摆齐。</p>
+
+<div class="factgrid">
+  <div class="fact"><b>8 件</b><span>OPC 必须搞定的基础事项</span></div>
+  <div class="fact"><b>30 天</b><span>从想法到合法收款上线</span></div>
+  <div class="fact"><b>¥1,000–6,000</b><span>首年启动与合规成本（不含硬件）</span></div>
+  <div class="fact"><b>1 个人</b><span>所有角色都由你扮演</span></div>
+</div>
+
+<h2 id="eight">1. 一张表：OPC 要搞定的八件事</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>#</th><th>事项</th><th>为什么重要</th><th>最低可行做法</th><th>去哪看</th></tr></thead>
+    <tbody>
+      <tr><td>01</td><td>主体选择与注册</td><td>决定责任边界、税负、能否开对公户与签约</td><td>先想清楚是否要「有限责任」；要，就注册一人有限公司</td><td><a href="/opc/entity/">主体选择</a></td></tr>
+      <tr><td>02</td><td>法律合规</td><td>备案、等保、个人信息、AI 监管都是硬要求，罚款远高于合规成本</td><td>上线前过一遍业务触发矩阵；把合规检查清单打勾</td><td><a href="/opc/compliance/">合规地图</a></td></tr>
+      <tr><td>03</td><td>IT 基础设施</td><td>网站、应用、数据的总得有个地方放</td><td>低资源路线：域名 + 备案 + 轻量云主机</td><td><a href="/low-resource/">低资源起步</a></td></tr>
+      <tr><td>04</td><td>收款与结算</td><td>不能合法、稳定地收钱，业务就不成立</td><td>用主体申请微信支付 / 支付宝商户号；订阅制设计好自动续费规则</td><td><a href="/opc/payment-tax/">收款与财税</a></td></tr>
+      <tr><td>05</td><td>财税与开票</td><td>申报逾期、漏报会带来罚款与信用问题</td><td>对公户与个人账户分离；找代理记账；记好每月流水</td><td><a href="/opc/payment-tax/">收款与财税</a></td></tr>
+      <tr><td>06</td><td>合同与知识产权</td><td>客户赖账、商标被抢注、开源协议违约都能让项目归零</td><td>标准服务合同 + 商标早注册 + 开源许可证扫描</td><td><a href="/opc/ip-contract/">合同与知产</a></td></tr>
+      <tr><td>07</td><td>获客与定价</td><td>产品做出来不等于有人买</td><td>一页落地页 + 明确的定价档位 + 一个主渠道</td><td><a href="/opc/growth-risk/">获客与风险</a></td></tr>
+      <tr><td>08</td><td>风险与预案</td><td>一个人没有备份，任何单点故障都是致命的</td><td>备份、预案、关键账号双因素、至少一个可信的外部联系人</td><td><a href="/opc/growth-risk/#risk">风险矩阵</a></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="route">2. 30 天启动路线</h2>
+<ol class="steps">
+  <li><strong>第 1 周：定主体、定名字、定收款方式</strong><p>确定个人、个体户还是一人有限公司；核名并提交注册（线上 1–3 个工作日拿照）；同步买域名并实名。用商标网查一遍名字是否撞车。</p></li>
+  <li><strong>第 2 周：备案 + 买云主机 + 开对公户</strong><p>购买境内轻量云主机（≥3 个月），提交 ICP 备案；去银行预约开对公账户；同时把网站/产品在本地或测试机上搭起来，等备案通过再解析上线。</p></li>
+  <li><strong>第 3 周：搭站、上安全基线、准备合规文本</strong><p>部署网站与 HTTPS；执行 SSH/防火墙/更新基线；写隐私政策与服务条款；如涉及 AI、社区、支付，按<a href="/opc/compliance/">合规地图</a>确认是否触发额外备案或登记。</p></li>
+  <li><strong>第 4 周：上线、公安备案、收款测试、记账启动</strong><p>备案通过后解析域名；上线后 30 日内完成公安联网备案；申请微信/支付宝商户号并跑通一笔真实支付与退款；签代理记账合同；用<a href="/tools/checklist/">检查清单</a>做上线验收。</p></li>
+</ol>
+
+<h2 id="cost">3. 首年成本结构（不含人力与硬件）</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>项目</th><th>省钱做法</th><th>常规做法</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>主体注册</td><td>自己线上办理，¥0–300（刻章等）</td><td>找代办 ¥500–1,500</td><td>注册本身通常免费；刻章、开户费用各地不同</td></tr>
+      <tr><td>域名</td><td>.cn / 冷门后缀首年 ¥20–50</td><td>.com ¥70–110 / 年</td><td>看续费价，见<a href="/low-resource/domain/">第 1 章</a></td></tr>
+      <tr><td>云主机 + 备份</td><td>轻量 2核2G ¥68–99 / 年</td><td>2核4G + 备份/CDN ¥600–1,500 / 年</td><td>不含大流量业务</td></tr>
+      <tr><td>代理记账</td><td>个体户简易账 ¥1,200–2,400 / 年</td><td>小规模纳税人 ¥2,400–4,800 / 年</td><td>公司制基本需要；不要长期零申报不管</td></tr>
+      <tr><td>商标注册</td><td>自己网上申请，官费约 ¥270 / 类</td><td>代理机构 ¥600–1,200 / 类</td><td>核心类别先注册 1–2 类</td></tr>
+      <tr><td>软件著作权（可选）</td><td>自行申请 ¥0 官费</td><td>加急/代办 ¥300–1,000</td><td>用于上架、资质、维权举证</td></tr>
+      <tr><td>支付通道</td><td>微信/支付宝按笔扣费率（常见约 0.6%）</td><td>同左</td><td>无年费；以签约页费率与结算周期为准</td></tr>
+      <tr><td>短信/邮件/对象存储等</td><td>按量，几十元 / 月起</td><td>¥100–300 / 月</td><td>按需开通，设预算告警</td></tr>
+      <tr><td><strong>合计（首年）</strong></td><td><strong>约 ¥1,000–2,500</strong></td><td><strong>约 ¥4,000–8,000</strong></td><td>不含硬件、推广与你的时间</td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="calc-note">以上为 2025–2026 年常见价格区间，各地代理记账、刻章、银行账户费用差异较大，以实际报价为准。</p>
+
+<h2 id="chapters">4. 五章内容导航</h2>
+<div class="card-grid">
+  <div class="card"><span class="card-k">第 01 章</span><h4><a href="/opc/entity/">主体选择与注册</a></h4><p>个人、个体户、一人有限公司、个人独资怎么选；新公司法三个要点；注册流程与后续合规动作。</p></div>
+  <div class="card"><span class="card-k">第 02 章</span><h4><a href="/opc/compliance/">合规地图</a></h4><p>法律清单、按业务类型触发矩阵、上线时间线、AI 应用专项、等保 2.0、数据出境与罚则速览。</p></div>
+  <div class="card"><span class="card-k">第 03 章</span><h4><a href="/opc/payment-tax/">收款、开票与财税</a></h4><p>微信/支付宝/境外收款通道、数电发票、税种速览、代理记账与每月合规日历。</p></div>
+  <div class="card"><span class="card-k">第 04 章</span><h4><a href="/opc/ip-contract/">合同、商标与开源合规</a></h4><p>商标类别与流程、软件著作权、开源协议对比、客户合同六个必备条款、隐私政策要点。</p></div>
+  <div class="card"><span class="card-k">第 05 章</span><h4><a href="/opc/growth-risk/">获客、定价与风险预案</a></h4><p>落地页五要素、三档定价、风险矩阵与一页纸应急预案、个人工具栈与复盘指标。</p></div>
+  <div class="card"><span class="card-k">配套</span><h4><a href="/tools/checklist/">上线合规与安全检查清单</a></h4><p>把以上章节的关键动作变成 41 项可勾选检查项，本地保存进度并导出。</p></div>
+</div>
+
+<div class="callout law">
+  <span class="callout-k">三句最重要的提醒</span>
+  <ul>
+    <li><strong>直接用公司主体起步</strong>：只要未来可能收费、投放、做小程序或签约，就在第一天用公司（或个体户以上）主体，省掉后期迁移备案、商户号、商标的麻烦。</li>
+    <li><strong>公私账户分离</strong>：一人有限公司如果无法证明公司财产独立于个人财产，股东要对公司债务承担连带责任（《公司法》第 23 条第 3 款，举证责任倒置）。</li>
+    <li><strong>合规成本远低于违规成本</strong>：备案免费、清单照做即可；但违反《网络安全法》《个人信息保护法》的罚款上限可达数百万甚至更高，且影响融资、招投标与平台入驻。</li>
+  </ul>
+</div>
+
+<p>开始第一章之前，先把<a href="/tools/checklist/">检查清单</a>打开看一眼全貌，知道终点长什么样。然后进入<a href="/opc/entity/">主体选择与注册</a>。</p>

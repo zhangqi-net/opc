@@ -1,0 +1,202 @@
+---
+{
+  "navTitle": "网站搭建",
+  "title": "网站搭建：从空服务器到 HTTPS 上线",
+  "order": 4,
+  "summary": "三条建站路线的取舍、可直接复制的 Nginx 配置、免费 HTTPS 证书与自动续期、发布与回滚流程，以及性能与合规的收尾动作。",
+  "tags": ["Nginx", "HTTPS", "建站"]
+}
+---
+<p class="lede">云主机买好、备案通过之后，建站本身反而是最简单的一步。真正决定长期维护成本的是<strong>路线选择</strong>：能静态就静态，需要后台就用成熟程序，自研就走容器化 + 反向代理。下面给的三份配置都可以直接抄。</p>
+
+<h2 id="routes">1. 三条路线怎么选</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>路线</th><th>代表方案</th><th>适合</th><th>资源占用</th><th>维护成本</th></tr></thead>
+    <tbody>
+      <tr><td>静态站</td><td>HTML / Astro / Hugo / VitePress，产物交给 Nginx 或对象存储 + CDN</td><td>官网、文档、博客、作品集</td><td>极低（一台 1核1G 足够）</td><td>最低：没有数据库、没有运行时，不怕被拖库</td></tr>
+      <tr><td>建站程序</td><td>WordPress、Typecho、Halo、Ghost</td><td>博客、内容站、小型官网，需要后台编辑</td><td>中（PHP/Java + MySQL，建议 2核4G）</td><td>中：插件与主题漏洞是主要风险，要及时更新</td></tr>
+      <tr><td>自研应用</td><td>Next.js / Nuxt / Node / Python / Go，Docker 运行，Nginx 或 Caddy 反代</td><td>SaaS、工具、小程序后端、AI 应用</td><td>中到高（取决于语言与数据库）</td><td>中：需要发布流程、日志、备份、监控</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="callout tip">
+  <span class="callout-k">选择建议</span>
+  <p>能用静态站解决就<strong>不要引入数据库</strong>；需要后台就先选 WordPress/Typecho 这类有成熟安全更新机制的程序，并坚持每周更新；只有产品逻辑确实无法用现成方案满足时才自研，自研第一天就用 Docker Compose 管理，别在宿主机裸装一堆运行时。</p>
+</div>
+
+<h2 id="flow">2. 上线五步</h2>
+<ol class="steps">
+  <li><strong>解析域名</strong><p>备案通过后，把 <code>@</code> 和 <code>www</code> 的 A 记录指向云主机公网 IP（见<a href="/low-resource/domain/">第 1 章</a>）。</p></li>
+  <li><strong>安装 Web 服务器与站点文件</strong><p>安装 Nginx，把站点文件放到 <code>/srv/site</code>（静态站）或把应用跑在 <code>127.0.0.1:3000</code>（自研应用）。</p></li>
+  <li><strong>申请 HTTPS 证书</strong><p>用 Let's Encrypt 免费证书（certbot / acme.sh）或云厂商免费证书，配置自动续期——免费证书有效期普遍只有 3 个月或 90 天。</p></li>
+  <li><strong>写 Nginx 配置并 reload</strong><p>80 跳 443、开启 HSTS、反向代理、安全响应头、gzip。改完先用 <code>nginx -t</code> 校验再 reload。</p></li>
+  <li><strong>挂备案号并验证</strong><p>页脚挂上 ICP 与公安备案号；用浏览器与 <code>curl -I</code> 验证证书、跳转、安全头；然后提交搜索引擎。</p></li>
+</ol>
+
+<h2 id="nginx">3. Nginx 配置：静态站与反向代理</h2>
+<p>可直接复制的完整模板在仓库：<a href="https://github.com/zhangqi-net/opc/blob/main/templates/nginx-site.conf" target="_blank" rel="noopener"><code>templates/nginx-site.conf</code></a>（Nginx 静态站 / 反代二选一）与 <a href="https://github.com/zhangqi-net/opc/blob/main/templates/Caddyfile" target="_blank" rel="noopener"><code>templates/Caddyfile</code></a>（Caddy，自动 HTTPS）。先安装基础软件（以下命令适用于 Debian / Ubuntu）：</p>
+```
+bash 安装 Nginx 与证书工具
+sudo apt update
+sudo apt install -y nginx certbot python3-certbot-nginx rsync
+```
+<h3 id="nginx-static">3.1 静态站配置</h3>
+```
+nginx /etc/nginx/sites-available/example.com.conf
+# HTTP → HTTPS（保留证书校验路径）
+server {
+    listen 80;
+    listen [::]:80;
+    server_name example.com www.example.com;
+
+    location /.well-known/acme-challenge/ { root /var/www/certbot; }
+    location / { return 301 https://example.com$request_uri; }
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name example.com www.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_session_cache   shared:SSL:10m;
+
+    # 安全响应头
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    server_tokens off;
+
+    root /srv/site;
+    index index.html;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+    gzip_min_length 1024;
+
+    location /assets/ {
+        expires 30d;
+        add_header Cache-Control "public, immutable";
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
+```
+<h3 id="nginx-proxy">3.2 自研应用反向代理</h3>
+```
+nginx 反向代理到本机 3000 端口
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name app.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/app.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/app.example.com/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    server_tokens off;
+    client_max_body_size 20m;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 60s;
+    }
+}
+```
+<p>启用配置并校验：</p>
+```
+bash 启用站点并重载 Nginx
+sudo ln -s /etc/nginx/sites-available/example.com.conf /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+```
+<div class="callout warn">
+  <span class="callout-k">先校验再 reload</span>
+  <p>每次改动 Nginx 配置后都必须 <code>nginx -t</code> 通过再 <code>reload</code>；<code>restart</code> 会断开现有连接。如果改了 SSH 配置则相反：<strong>保留一个已登录会话</strong>，另开窗口验证能登录后再关闭旧会话，避免把自己锁在门外。</p>
+</div>
+
+<h2 id="https">4. HTTPS 证书与自动续期</h2>
+```
+bash 用 certbot 申请证书并自动改写入 Nginx
+sudo certbot --nginx -d example.com -d www.example.com --redirect
+# 验证自动续期是否可用（不会真的续期）
+sudo certbot renew --dry-run
+```
+<ul>
+  <li>certbot 会自动安装 systemd timer 做续期；用 <code>systemctl list-timers | grep certbot</code> 确认存在。</li>
+  <li>如果使用云厂商免费证书（常见有效期 3 个月），把证书下载后放到固定路径，并配置续期脚本 + reload Nginx；同时用监控记录到期日（少于 14 天告警）。</li>
+  <li>使用 CDN 时，CDN 回源与边缘节点都要配证书；「CDN 证书过期」比源站过期更常见。</li>
+  <li>验证：<code>curl -I https://example.com</code> 看是否有 <code>strict-transport-security</code>，再用 <code>openssl s_client -connect example.com:443 -servername example.com </dev/null 2>/dev/null | openssl x509 -noout -dates</code> 看有效期。</li>
+</ul>
+
+<h2 id="release">5. 发布与回滚</h2>
+<p><strong>静态站</strong>用 rsync 把构建产物推到服务器，简单可靠：</p>
+```
+bash 本地构建并同步到服务器
+npm run build
+rsync -az --delete ./dist/ deploy@<服务器IP>:/srv/site/
+```
+<p><strong>容器化应用</strong>用 git 拉取并在服务器上重建：</p>
+```
+bash 服务器上更新并重建
+cd /srv/app
+git pull --ff-only
+docker compose up -d --build
+docker compose ps
+docker compose logs --tail=50 app
+```
+<div class="callout tip">
+  <span class="callout-k">回滚也要能一键</span>
+  <p>发布前给当前版本打标签或保留上一个镜像 tag；出问题先 <code>docker compose up -d</code> 切回上一个 tag，再排查原因。静态站则在同步前把 <code>/srv/site</code> 复制一份带日期的备份（或依赖对象存储版本控制）。<strong>没有回滚方案的发布，不叫上线。</strong></p>
+</div>
+
+<h2 id="perf">6. 性能与收尾</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>动作</th><th>怎么做</th><th>收益</th></tr></thead>
+    <tbody>
+      <tr><td>开启压缩</td><td>Nginx <code>gzip on</code>（或 Caddy 默认压缩）</td><td>文本资源体积减少 60–80%</td></tr>
+      <tr><td>静态资源缓存</td><td>带 hash 的文件设 <code>Cache-Control: public, immutable</code>，有效期 30–365 天</td><td>二次访问几乎不耗带宽</td></tr>
+      <tr><td>图片优化</td><td>压缩为 WebP/AVIF，按显示尺寸出图，加 <code>loading="lazy"</code></td><td>图片往往是首屏最大瓶颈</td></tr>
+      <tr><td>CDN</td><td>静态资源走对象存储 + CDN；国内 CDN 需备案域名</td><td>降低源站带宽与延迟</td></tr>
+      <tr><td>数据库与缓存</td><td>页面缓存、Redis 缓存热点数据</td><td>减少数据库压力（见<a href="/low-resource/database-cache/">第 6 章</a>）</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="callout note">
+  <span class="callout-k">关于静态托管平台</span>
+  <p>GitHub Pages、Vercel、Cloudflare Pages 这类平台部署静态站很省事，但在境内访问可能不稳定，且<strong>国内 CDN 与对象存储绑定自定义域名通常要求 ICP 备案</strong>。如果目标用户在中国境内，低资源路线的最稳组合仍是「境内轻量主机 + Nginx」或「已备案域名 + 境内对象存储 + CDN」。对象存储的默认域名只适合下载/预览，不应用作网站入口。</p>
+</div>
+<div class="callout warn">
+  <span class="callout-k">上线前别忘了</span>
+  <ul>
+    <li>关闭调试模式与详细错误页，生产环境不要暴露堆栈、版本号、<code>.git</code>、<code>.env</code> 等敏感文件。</li>
+    <li>不要在前端代码或仓库里硬编码密钥、数据库密码、API Key；用环境变量或密钥管理服务。</li>
+    <li>页脚挂好 ICP 备案号 + 公安联网备案号（见<a href="/low-resource/icp-filing/#footer">第 2 章写法</a>）。</li>
+    <li>给网站加一个可用性拨测（Uptime Kuma、云监控或第三方免费监控），能第一时间知道站点挂了。</li>
+  </ul>
+</div>
+
+<h2 id="checklist">本章检查清单</h2>
+<ul class="check-list">
+  <li><strong>HTTPS</strong>：证书有效、HTTP 301 到 HTTPS、HSTS 已开、自动续期已配置并演练过。</li>
+  <li><strong>Nginx</strong>：<code>nginx -t</code> 通过；<code>server_tokens off</code>；安全响应头齐全。</li>
+  <li><strong>发布</strong>：有一键发布与一键回滚；静态站有版本备份。</li>
+  <li><strong>合规</strong>：备案号正确悬挂；没有暴露调试信息与敏感文件。</li>
+  <li><strong>监控</strong>：有可用性拨测与证书到期提醒。</li>
+</ul>
+
+<p>网站能访问只是及格线，能扛住攻击才算上线——<a href="/low-resource/security/">第 5 章：安全指引</a>。</p>

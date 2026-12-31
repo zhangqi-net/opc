@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据库与缓存配置 · OPC 基建指引</title>
+<meta name="description" content="SQLite、自建 PostgreSQL/MySQL、云 RDS 怎么选；Redis 什么时候需要；可直接复制的 Docker Compose 配置、备份恢复命令与监控告警。">
+<meta name="author" content="OPC 基建指引">
+<meta name="theme-color" content="#15140F" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2EEE4" media="(prefers-color-scheme: light)">
+<meta property="og:title" content="数据库与缓存配置 · OPC 基建指引">
+<meta property="og:description" content="SQLite、自建 PostgreSQL/MySQL、云 RDS 怎么选；Redis 什么时候需要；可直接复制的 Docker Compose 配置、备份恢复命令与监控告警。">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://zhangqi-net.github.io/opc/low-resource/database-cache/">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<script>(function(){try{var t=localStorage.getItem('opc-theme');if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body class="page-chapter" data-root="../../" data-section="low-resource" data-slug="database-cache" data-pagefind-meta="url:low-resource/database-cache/">
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../../" aria-label="OPC 基建指引 首页">
+      <span class="brand-mark" aria-hidden="true"><span>OPC</span></span>
+      <span class="brand-text"><strong>基建指引</strong><small>INFRA HANDBOOK</small></span>
+    </a>
+    <nav class="topnav" aria-label="主导航">
+      <a href="../../low-resource/" class="is-active" aria-current="true">低资源起步</a><a href="../../high-resource/">高资源自托管</a><a href="../../opc/">OPC 创业清单</a><a href="../../tools/">工具与清单</a>
+      <a href="../../about/">关于</a>
+    </nav>
+    <div class="topbar-act">
+      <button class="icon-btn search-btn" type="button" data-search-open aria-label="站内搜索" title="搜索（⌘K / Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="search-hint">搜索</span><kbd>⌘K</kbd>
+      </button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="切换明暗主题" title="切换主题">
+        <svg class="ico-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg><svg class="ico-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <a class="icon-btn" href="https://github.com/zhangqi-net/opc" target="_blank" rel="noopener" aria-label="GitHub 仓库" title="GitHub 仓库"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12.3c0 5.2 3.3 9.6 7.9 11.2.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0C17.6 4.2 18.6 4.5 18.6 4.5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.7 5.6-5.3 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6a11.6 11.6 0 0 0 7.9-11.2A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+    </div>
+  </div>
+</header>
+<div class="readbar" aria-hidden="true"></div>
+<main id="main">
+  <div class="chapter-layout">
+    <aside class="side" aria-label="本章导航">
+  <div class="side-head">
+    <span class="side-badge">01</span>
+    <div><strong>低资源起步</strong><small>CLOUD FIRST</small></div>
+  </div>
+  <nav class="side-nav"><a class="side-link" href="../../low-resource/"><span class="side-no">00</span><span class="side-t">导读</span></a><a class="side-link" href="../../low-resource/domain/"><span class="side-no">01</span><span class="side-t">域名申请</span></a><a class="side-link" href="../../low-resource/icp-filing/"><span class="side-no">02</span><span class="side-t">ICP 与公安备案</span></a><a class="side-link" href="../../low-resource/cloud-host/"><span class="side-no">03</span><span class="side-t">云主机购买</span></a><a class="side-link" href="../../low-resource/website/"><span class="side-no">04</span><span class="side-t">网站搭建</span></a><a class="side-link" href="../../low-resource/security/"><span class="side-no">05</span><span class="side-t">安全指引</span></a><a class="side-link is-active" href="../../low-resource/database-cache/" aria-current="page"><span class="side-no">06</span><span class="side-t">数据库与缓存</span></a></nav>
+  <div class="side-foot">
+    <a href="../../tools/cost-calculator/">成本计算器 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a href="../../tools/checklist/">上线检查清单 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</aside>
+    <article class="article">
+      <nav class="crumbs" aria-label="面包屑"><a href="../../">首页</a><span>/</span><a href="../../low-resource/">低资源起步</a><span>/</span><span>第 06 章</span></nav>
+      <header class="article-head">
+  <p class="kicker">CHAPTER 06 · CLOUD FIRST</p>
+  <h1>数据库与缓存配置</h1>
+  <p class="lede">SQLite、自建 PostgreSQL/MySQL、云 RDS 怎么选；Redis 什么时候需要；可直接复制的 Docker Compose 配置、备份恢复命令与监控告警。</p>
+  <div class="meta"><span>约 7 分钟</span><span>更新 2026-12-31</span><span class="tag">数据库</span><span class="tag">Redis</span><span class="tag">备份</span></div>
+</header>
+      <details class="mob-toc"><summary>本页目录 · 7 节</summary><ul><li class="toc-lv2"><a href="#when">1. 什么时候需要数据库？</a></li><li class="toc-lv2"><a href="#rds-vs-self">2. 自建 vs 云 RDS：差在哪</a></li><li class="toc-lv2"><a href="#compose">3. 单机起 PostgreSQL + Redis（可复制）</a></li><li class="toc-lv2"><a href="#redis">4. Redis 用来做什么、怎么配</a></li><li class="toc-lv2"><a href="#backup">5. 备份、恢复与演练</a></li><li class="toc-lv2"><a href="#monitor">6. 监控与告警：看四个指标就够</a></li><li class="toc-lv2"><a href="#checklist">本章检查清单</a></li></ul></details>
+      <div class="prose">
+<p class="lede">低资源路线最常见的浪费，是给一个日活几百的小站配上「独立数据库实例 + 独立缓存实例」。另一方面，最常见的悲剧本该也很容易避免：数据库跑了两年，从没恢复过备份。这一章的原则是<strong>按需上组件，但一旦上了，就必须带备份和监控</strong>。</p>
+
+<h2 id="when">1. 什么时候需要数据库？</h2>
+<p>先问自己：数据要不要<strong>并发写入、关联查询、权限隔离、在线扩容</strong>？如果只是站点配置、文章内容、表单留言，优先考虑最轻的方案；只有业务数据真正进入核心链路，才值得上独立数据库进程。</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>方案</th><th>适合</th><th>备份难度</th><th>月成本</th><th>注意</th></tr></thead>
+    <tbody>
+      <tr><td>SQLite（单文件）</td><td>个人博客、小工具、低并发读取、只读内容</td><td>低：复制文件 / 定时导出</td><td>¥0</td><td>写入并发弱；不要放网络文件系统上；记得备份整个文件（含 WAL）</td></tr>
+      <tr><td>自建 PostgreSQL / MySQL（Docker）</td><td>小工具、早期 SaaS、小程序后端，单机可承载</td><td>中：定时 <code>pg_dump</code> / <code>mysqldump</code> + 异地</td><td>¥0（含在云主机里）</td><td>内存至少留 1G 给数据库；端口只绑 127.0.0.1；必须自己配备份</td></tr>
+      <tr><td>云 RDS（托管数据库）</td><td>核心生产数据、需要自动备份与高可用、不想自己运维</td><td>低：控制台自动备份 + 时间点恢复</td><td>约 ¥100–500 起</td><td>注意规格与存储单价，版本升级、白名单、公网访问开关</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="callout tip">
+  <span class="callout-k">决策顺序</span>
+  <p><strong>能用 SQLite 就不上 PostgreSQL；能单机自建就不买 RDS；只有当「数据丢了业务会停」或者「并发写入明显扛不住」时，才把数据库拆出去。</strong>拆分那天，记得同时把备份、监控、连接池一起拆过去。</p>
+</div>
+
+<h2 id="rds-vs-self">2. 自建 vs 云 RDS：差在哪</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>维度</th><th>同机自建（Docker）</th><th>云 RDS</th></tr></thead>
+    <tbody>
+      <tr><td>成本</td><td>几乎为零（占用主机内存与磁盘）</td><td>独立计费，2核4G 档常见 100–500 元/月</td></tr>
+      <tr><td>备份</td><td>自己写 cron + 异地 + 恢复演练</td><td>自动备份、可回档到时间点，但仍建议定期导出异地一份</td></tr>
+      <tr><td>高可用</td><td>单点，主机挂了数据库一起挂</td><td>主备高可用可选（价格更高）</td></tr>
+      <tr><td>运维</td><td>升级、调参、磁盘扩容全靠自己（或 AI）</td><td>厂商托管，省心</td></tr>
+      <tr><td>网络</td><td>只监听 127.0.0.1，不暴露公网</td><td>用内网地址连接，白名单只放行云主机内网 IP</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="compose">3. 单机起 PostgreSQL + Redis（可复制）</h2>
+<p>在 <code>/opt/stacks/db</code> 下创建两个文件。数据库与缓存都只绑定 <code>127.0.0.1</code>，公网无法直连；密码放在 <code>.env</code> 里，权限设为 600。</p>
+<div class="code" data-lang="yaml"><span class="code-title">/opt/stacks/db/docker-compose.yml</span><pre><code>services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: appdb
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?请在 .env 中设置 DB_PASSWORD}
+    ports:
+      - &quot;127.0.0.1:5432:5432&quot;
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [&quot;CMD-SHELL&quot;, &quot;pg_isready -U app -d appdb&quot;]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?请在 .env 中设置 REDIS_PASSWORD}
+    command:
+      - redis-server
+      - --requirepass
+      - ${REDIS_PASSWORD}
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - allkeys-lru
+      - --appendonly
+      - &quot;yes&quot;
+    ports:
+      - &quot;127.0.0.1:6379:6379&quot;
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: [&quot;CMD-SHELL&quot;, &quot;redis-cli --no-auth-warning -a $$REDIS_PASSWORD ping | grep -q PONG&quot;]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
+  redisdata:</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<div class="code" data-lang="bash"><span class="code-title">生成 .env 并启动</span><pre><code>cd /opt/stacks/db
+cat &gt; .env &lt;&lt;'EOF'
+DB_PASSWORD=请替换为强密码
+REDIS_PASSWORD=请替换为另一个强密码
+EOF
+chmod 600 .env
+docker compose up -d
+docker compose ps</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<div class="callout warn">
+  <span class="callout-k">三个安全红线</span>
+  <ul>
+    <li><strong>不要写成 <code>"5432:5432"</code></strong>：那等于监听所有网卡，Docker 还会绕过 ufw 直接暴露公网。前缀 <code>127.0.0.1:</code> 不能省。</li>
+    <li><strong>应用与数据库尽量别复用超级用户</strong>：为应用建一个只有增删改查权限的账号，迁移/管理用另一个账号。</li>
+    <li><strong>Redis 必须设密码</strong>，并且不要把它当唯一数据源：缓存丢了可以重建，会话丢了用户重新登录，但业务事实数据要落 PostgreSQL。</li>
+  </ul>
+</div>
+
+<h2 id="redis">4. Redis 用来做什么、怎么配</h2>
+<div class="card-grid">
+  <div class="card"><span class="card-k">缓存</span><h4>热点数据缓存</h4><p>把数据库查询结果、页面片段缓存 60–600 秒，显著降低数据库压力。键名带业务前缀与过期时间，例如 <code>page:home:v3</code>，TTL 300s。</p></div>
+  <div class="card"><span class="card-k">会话</span><h4>登录态与限流计数</h4><p>多实例部署时共享会话；用 <code>INCR + EXPIRE</code> 做接口限流、防刷、防验证码轰炸。</p></div>
+  <div class="card"><span class="card-k">轻队列</span><h4>简单异步任务</h4><p>发邮件、生成报表等可以先用列表做队列；任务重要或量大了再上 RabbitMQ / BullMQ 等专用队列。</p></div>
+  <div class="card"><span class="card-k">分布式锁</span><h4>定时任务防重入</h4><p><code>SET lock:job NX EX 60</code>，避免多实例同时跑同一个定时任务。必须设置过期时间，避免死锁。</p></div>
+</div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>配置项</th><th>推荐值</th><th>原因</th></tr></thead>
+    <tbody>
+      <tr><td>maxmemory</td><td>256mb–1gb（按主机内存 10–20% 给）</td><td>防止把整机内存吃光触发 OOM</td></tr>
+      <tr><td>maxmemory-policy</td><td>allkeys-lru 或 volatile-lru</td><td>内存满时淘汰旧键，而不是写入报错</td></tr>
+      <tr><td>持久化</td><td>AOF <code>appendonly yes</code>（或 RDB 快照）</td><td>重启后缓存/会话可恢复；持久化不能替代数据库</td></tr>
+      <tr><td>绑定与认证</td><td>127.0.0.1 + requirepass</td><td>Redis 未授权访问是最常见的入侵入口之一</td></tr>
+      <tr><td>危险命令</td><td>不需要时用 <code>rename-command</code> 禁用 FLUSHALL / CONFIG / KEYS</td><td>降低误操作与被利用风险</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="backup">5. 备份、恢复与演练</h2>
+<div class="code" data-lang="bash"><span class="code-title">逻辑备份：每天一次，保留 14 天</span><pre><code>cd /opt/stacks/db
+docker compose exec -T postgres pg_dump -U app -Fc appdb &gt; /data/backup/appdb-$(date +%F).dump
+find /data/backup -name 'appdb-*.dump' -mtime +14 -delete</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<div class="code" data-lang="bash"><span class="code-title">恢复演练：导入到临时库并抽查行数</span><pre><code>docker compose exec -T postgres createdb -U app appdb_restore
+docker compose exec -T postgres pg_restore -U app -d appdb_restore --no-owner &lt; /data/backup/appdb-2026-12-31.dump
+docker compose exec -T postgres psql -U app -d appdb_restore -c &quot;\dt&quot;
+docker compose exec -T postgres dropdb -U app appdb_restore</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<ul>
+  <li><strong>备份必须离开这台机器</strong>：把 <code>/data/backup</code> 再同步到对象存储（rclone / ossutil / coscli），或者至少同步到另一台机器。只在本机留备份 = 没有备份。</li>
+  <li><strong>逻辑备份 vs 物理备份</strong>：<code>pg_dump</code> 跨版本兼容好、适合小库；数据量大或用 RDS 时，优先用云厂商的自动备份 / 时间点恢复。</li>
+  <li><strong>Redis 备份</strong>：开启 AOF 后，<code>/data</code> 卷里的 <code>appendonlydir</code> 或 <code>dump.rdb</code> 一并纳入备份；纯缓存丢失可接受的话，可只备 PostgreSQL。</li>
+  <li><strong>把命令写进 cron</strong>，并在备份失败时收到告警（最简单的做法：备份脚本末尾检查文件大小 > 0，否则 <code>curl</code> 一个告警 webhook）。</li>
+</ul>
+
+<h2 id="monitor">6. 监控与告警：看四个指标就够</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>指标</th><th>告警阈值（参考）</th><th>常见原因</th></tr></thead>
+    <tbody>
+      <tr><td>磁盘使用率</td><td>&gt; 80%</td><td>日志未清理、Docker 镜像/卷增长、数据库膨胀</td></tr>
+      <tr><td>内存使用率 / Swap</td><td>&gt; 85% 或 swap 持续增长</td><td>数据库/应用内存超配、缓存无上限</td></tr>
+      <tr><td>数据库连接数</td><td>接近最大连接数的 70%</td><td>连接池泄漏、应用未释放连接</td></tr>
+      <tr><td>慢查询 / 接口 P95</td><td>慢查询持续出现</td><td>缺索引、全表扫描、N+1 查询</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>工具不用复杂：云监控（免费）+ Uptime Kuma（拨测网站与端口，支持 HTTP 关键字、证书到期提醒）就能覆盖 80% 的场景。更细的慢查询分析可以用 <code>pg_stat_statements</code>（PostgreSQL）或 <code>EXPLAIN ANALYZE</code> 手工排查。</p>
+<div class="code" data-lang="bash"><span class="code-title">查看慢查询（PostgreSQL 16，需先开启 pg_stat_statements）</span><pre><code>docker compose exec -T postgres psql -U app -d appdb -c \
+  &quot;SELECT calls, round(total_exec_time::numeric,1) AS ms, query FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 10;&quot;</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<div class="callout tip">
+  <span class="callout-k">性能排查三步</span>
+  <p>① 先看是不是缺索引：给 <code>WHERE</code>、<code>ORDER BY</code>、<code>JOIN</code> 的列建索引；② 再看查询是不是 N+1 或取了大字段；③ 最后才考虑加缓存或升配。<strong>顺序反了，钱花了问题还在。</strong></p>
+</div>
+
+<h2 id="checklist">本章检查清单</h2>
+<ul class="check-list">
+  <li><strong>选型</strong>：已判断是否需要独立数据库；小站未过度配置 RDS 与独立缓存。</li>
+  <li><strong>安全</strong>：数据库与 Redis 只监听 127.0.0.1 / 内网；强密码；未使用超级用户给应用；Redis 已设密码与内存上限。</li>
+  <li><strong>备份</strong>：每日定时备份已落盘并同步到异地；保留策略明确；<strong>最近一次恢复演练成功</strong>。</li>
+  <li><strong>监控</strong>：磁盘、内存、连接数、可用性均有告警，且告警能送达手机/邮箱。</li>
+  <li><strong>文档</strong>：连接方式、账号、备份路径、恢复步骤已写进运维笔记（否则 AI 也帮不了你）。</li>
+</ul>
+
+<div class="callout tip">
+  <span class="callout-k">低资源路线完成</span>
+  <p>做到这里，你的站点已经具备：合法备案、HTTPS、安全基线、数据备份与监控。下一步可以把<a href="../../tools/checklist/">上线检查清单</a>完整过一遍；当云账单开始变重，再进入<a href="../../high-resource/">高资源自托管路线</a>算总账。</p>
+</div>
+      </div>
+      <div class="article-foot"><a href="https://github.com/zhangqi-net/opc/edit/main/src/pages/low-resource/database-cache.html" target="_blank" rel="noopener">发现错误或过时内容？在 GitHub 编辑本页 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div>
+      <nav class="pager" aria-label="章节翻页"><a class="pager-link is-prev" href="../../low-resource/security/"><span class="pager-k">← 上一篇</span><strong>安全指引</strong></a><span></span></nav>
+    </article>
+    <aside class="toc" aria-label="本页目录"><p class="toc-title">ON THIS PAGE</p><ul><li class="toc-lv2"><a href="#when">1. 什么时候需要数据库？</a></li><li class="toc-lv2"><a href="#rds-vs-self">2. 自建 vs 云 RDS：差在哪</a></li><li class="toc-lv2"><a href="#compose">3. 单机起 PostgreSQL + Redis（可复制）</a></li><li class="toc-lv2"><a href="#redis">4. Redis 用来做什么、怎么配</a></li><li class="toc-lv2"><a href="#backup">5. 备份、恢复与演练</a></li><li class="toc-lv2"><a href="#monitor">6. 监控与告警：看四个指标就够</a></li><li class="toc-lv2"><a href="#checklist">本章检查清单</a></li></ul></aside>
+  </div>
+</main>
+<footer class="footer">
+  <div class="footer-in">
+    <div class="foot-brand">
+      <span class="brand-mark" aria-hidden="true"><span>OPC</span></span>
+      <p class="foot-title">OPC 基建指引</p>
+      <p class="foot-desc">一人公司的 IT 基础设施手册。写给一个人的全栈基建：从域名备案到托管物理机，从合规底线到 AI 运维。</p>
+      <p class="foot-meta"><a href="https://github.com/zhangqi-net/opc" target="_blank" rel="noopener">GitHub · zhangqi-net/opc <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></p>
+    </div>
+    <div class="foot-col"><h4>低资源起步</h4><a href="../../low-resource/">官网、博客、小工具、MVP —— 一年几百块把站点合法地跑起来</a></div><div class="foot-col"><h4>高资源自托管</h4><a href="../../high-resource/">大带宽、大存储、GPU 与持续高负载 —— 算清账，再决定要不要上金属</a></div><div class="foot-col"><h4>OPC 创业清单</h4><a href="../../opc/">基建之外，一人公司还要搞定主体、合规、收款、合同和获客</a></div><div class="foot-col"><h4>工具与清单</h4><a href="../../tools/">两个可以直接用的交互工具：算账，和检查有没有漏项</a></div>
+    <div class="foot-col"><h4>关于</h4>
+      <a href="../../about/">关于本站与免责声明</a>
+      <a href="../../tools/cost-calculator/">云资源成本计算器</a>
+      <a href="../../tools/checklist/">上线合规检查清单</a>
+      <a href="https://github.com/zhangqi-net/opc/tree/main/skills" target="_blank" rel="noopener">AI 运维 Skill 包 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 OPC 基建指引 · 内容 CC BY-NC-SA 4.0 · 代码 MIT · 更新于 2026-12-31</span>
+    <span>仅供信息参考，不构成法律意见；法规与价格以主管部门和厂商最新公布为准。</span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="search-row">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="search-input" type="search" placeholder="搜索：备案、云主机、等保、Docker、商标…" autocomplete="off" spellcheck="false">
+      <kbd>ESC</kbd>
+    </div>
+    <div class="search-body" id="search-results">
+      <p class="search-empty">输入关键词开始搜索。支持标题、摘要、标签与正文。</p>
+    </div>
+    <div class="search-tip">回车打开第一条 · ↑↓ 选择 · <span>共 <b id="search-count">0</b> 篇内容</span></div>
+  </div>
+</div>
+<script src="../../assets/js/app.js" defer></script>
+</body>
+</html>

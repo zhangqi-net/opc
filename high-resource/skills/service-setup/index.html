@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>服务搭建：一份 Compose 起全栈 · OPC 基建指引</title>
+<meta name="description" content="用 Docker Compose + Caddy 起一个可复现的全栈：自动 HTTPS、应用、PostgreSQL、Redis、Uptime Kuma；附自动备份、升级回滚、systemd 托管与上线验收清单。">
+<meta name="author" content="OPC 基建指引">
+<meta name="theme-color" content="#15140F" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2EEE4" media="(prefers-color-scheme: light)">
+<meta property="og:title" content="服务搭建：一份 Compose 起全栈 · OPC 基建指引">
+<meta property="og:description" content="用 Docker Compose + Caddy 起一个可复现的全栈：自动 HTTPS、应用、PostgreSQL、Redis、Uptime Kuma；附自动备份、升级回滚、systemd 托管与上线验收清单。">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://zhangqi-net.github.io/opc/high-resource/skills/service-setup/">
+<link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+<script>(function(){try{var t=localStorage.getItem('opc-theme');if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../../../assets/css/style.css">
+</head>
+<body class="page-chapter" data-root="../../../" data-section="high-resource" data-slug="skills/service-setup" data-pagefind-meta="url:high-resource/skills/service-setup/">
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../../../" aria-label="OPC 基建指引 首页">
+      <span class="brand-mark" aria-hidden="true"><span>OPC</span></span>
+      <span class="brand-text"><strong>基建指引</strong><small>INFRA HANDBOOK</small></span>
+    </a>
+    <nav class="topnav" aria-label="主导航">
+      <a href="../../../low-resource/">低资源起步</a><a href="../../../high-resource/" class="is-active" aria-current="true">高资源自托管</a><a href="../../../opc/">OPC 创业清单</a><a href="../../../tools/">工具与清单</a>
+      <a href="../../../about/">关于</a>
+    </nav>
+    <div class="topbar-act">
+      <button class="icon-btn search-btn" type="button" data-search-open aria-label="站内搜索" title="搜索（⌘K / Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="search-hint">搜索</span><kbd>⌘K</kbd>
+      </button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="切换明暗主题" title="切换主题">
+        <svg class="ico-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg><svg class="ico-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <a class="icon-btn" href="https://github.com/zhangqi-net/opc" target="_blank" rel="noopener" aria-label="GitHub 仓库" title="GitHub 仓库"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12.3c0 5.2 3.3 9.6 7.9 11.2.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0C17.6 4.2 18.6 4.5 18.6 4.5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.7 5.6-5.3 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6a11.6 11.6 0 0 0 7.9-11.2A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+    </div>
+  </div>
+</header>
+<div class="readbar" aria-hidden="true"></div>
+<main id="main">
+  <div class="chapter-layout">
+    <aside class="side" aria-label="本章导航">
+  <div class="side-head">
+    <span class="side-badge">02</span>
+    <div><strong>高资源自托管</strong><small>METAL &amp; AI OPS</small></div>
+  </div>
+  <nav class="side-nav"><a class="side-link" href="../../../high-resource/"><span class="side-no">00</span><span class="side-t">导读</span></a><a class="side-link" href="../../../high-resource/cost-accounting/"><span class="side-no">01</span><span class="side-t">云资源成本核算</span></a><a class="side-link" href="../../../high-resource/cloud-vs-selfhost/"><span class="side-no">02</span><span class="side-t">云 vs 托管 TCO</span></a><a class="side-link" href="../../../high-resource/ai-ops/"><span class="side-no">03</span><span class="side-t">用 AI 管理基础设施</span></a><a class="side-link" href="../../../high-resource/skills/os-selection/"><span class="side-no">04</span><span class="side-t">OS 选型</span></a><a class="side-link" href="../../../high-resource/skills/os-install/"><span class="side-no">05</span><span class="side-t">系统安装</span></a><a class="side-link" href="../../../high-resource/skills/os-baseline/"><span class="side-no">06</span><span class="side-t">OS 基础配置</span></a><a class="side-link is-active" href="../../../high-resource/skills/service-setup/" aria-current="page"><span class="side-no">07</span><span class="side-t">服务搭建</span></a></nav>
+  <div class="side-foot">
+    <a href="../../../tools/cost-calculator/">成本计算器 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a href="../../../tools/checklist/">上线检查清单 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</aside>
+    <article class="article">
+      <nav class="crumbs" aria-label="面包屑"><a href="../../../">首页</a><span>/</span><a href="../../../high-resource/">高资源自托管</a><span>/</span><span>第 07 章</span></nav>
+      <header class="article-head">
+  <p class="kicker">CHAPTER 07 · METAL &amp; AI OPS</p>
+  <h1>服务搭建：一份 Compose 起全栈</h1>
+  <p class="lede">用 Docker Compose + Caddy 起一个可复现的全栈：自动 HTTPS、应用、PostgreSQL、Redis、Uptime Kuma；附自动备份、升级回滚、systemd 托管与上线验收清单。</p>
+  <div class="meta"><span>约 7 分钟</span><span>更新 2026-12-31</span><span class="tag">Skill</span><span class="tag">Docker Compose</span><span class="tag">Caddy</span><span class="tag">部署</span></div>
+</header>
+      <details class="mob-toc"><summary>本页目录 · 8 节</summary><ul><li class="toc-lv2"><a href="#why">1. 为什么是这套组合</a></li><li class="toc-lv2"><a href="#layout">2. 目录结构</a></li><li class="toc-lv2"><a href="#compose">3. docker-compose.yml</a></li><li class="toc-lv2"><a href="#caddy">4. Caddyfile 与 .env</a></li><li class="toc-lv2"><a href="#start">5. 启动与验收</a></li><li class="toc-lv2"><a href="#backup">6. 备份与恢复</a></li><li class="toc-lv2"><a href="#upgrade">7. 升级、回滚与非容器应用</a></li><li class="toc-lv3"><a href="#upgrade-rollback">7.1 升级与回滚</a></li><li class="toc-lv3"><a href="#systemd">7.2 非容器应用：systemd 托管</a></li><li class="toc-lv2"><a href="#accept">8. 上线验收清单</a></li></ul></details>
+      <div class="prose">
+<p class="lede">服务搭建追求的不是「高级」，而是<strong>可复现</strong>：同一份 Compose 文件，换一台机器十分钟能拉起同样的环境；出问题能回到上一个版本；备份可以一条命令完成。这一章给出一套经过取舍的最小全栈模板，四个组件覆盖了大多数 OPC 服务端需求。</p>
+
+<div class="callout note">
+  <span class="callout-k">对应 Skill 与模板</span>
+  <p>仓库路径：<code>skills/service-setup/SKILL.md</code>；模板：<code>skills/service-setup/templates/docker-compose.yml</code>、<code>Caddyfile</code>；脚本：<code>skills/service-setup/scripts/backup.sh</code>。</p>
+</div>
+
+<h2 id="why">1. 为什么是这套组合</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>组件</th><th>选择</th><th>理由</th></tr></thead>
+    <tbody>
+      <tr><td>反向代理</td><td><strong>Caddy 2</strong></td><td>配置 3 行起步、自动申请与续期 HTTPS 证书、自动 HTTP→HTTPS；比 Nginx + certbot 少维护两样东西</td></tr>
+      <tr><td>运行时</td><td><strong>Docker Compose</strong></td><td>声明式、可复现、升级即换镜像；单机足够跑 5–10 个服务</td></tr>
+      <tr><td>数据库</td><td><strong>PostgreSQL 16</strong></td><td>功能全、备份简单（<code>pg_dump</code>）；小项目用 16-alpine 镜像足够</td></tr>
+      <tr><td>缓存</td><td><strong>Redis 7</strong></td><td>缓存、会话、限流、轻队列（见<a href="../../../low-resource/database-cache/#redis">低资源 §4</a>）</td></tr>
+      <tr><td>监控</td><td><strong>Uptime Kuma</strong></td><td>自托管拨测，支持 HTTP / 端口 / 证书到期，告警可推送邮件、企业微信、Telegram 等</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>如果你更熟悉 Nginx，把 Caddy 换回 Nginx + certbot 完全没问题——模板结构不变，只是代理层换实现。</p>
+
+<h2 id="layout">2. 目录结构</h2>
+<div class="code" data-lang="text"><span class="code-title">/opt/stacks/app/</span><pre><code>├── docker-compose.yml      # 服务编排（进 git）
+├── Caddyfile               # 反向代理配置（进 git）
+├── .env                    # 密码等机密（chmod 600，不进 git）
+├── .env.example            # 变量说明（进 git）
+└── README.md               # 服务说明、域名、备份与恢复步骤</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<p>整个目录用 git 管理，<code>.gitignore</code> 写入 <code>.env</code>。<code>/data</code> 下放数据卷与备份：<code>/data/backup</code> 存备份文件，随后同步到对象存储。</p>
+
+<h2 id="compose">3. docker-compose.yml</h2>
+<div class="code" data-lang="yaml"><span class="code-title">/opt/stacks/app/docker-compose.yml</span><pre><code>name: app
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - &quot;80:80&quot;
+      - &quot;443:443&quot;
+      - &quot;443:443/udp&quot;        # HTTP/3
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+  app:
+    image: ghcr.io/yourname/app:1.0.0     # 固定版本 tag，不要用 latest
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://app:${DB_PASSWORD}@postgres:5432/appdb
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: appdb
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?请在 .env 中设置 DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [&quot;CMD-SHELL&quot;, &quot;pg_isready -U app -d appdb&quot;]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?请在 .env 中设置 REDIS_PASSWORD}
+    command:
+      - redis-server
+      - --requirepass
+      - ${REDIS_PASSWORD}
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - allkeys-lru
+      - --appendonly
+      - &quot;yes&quot;
+    volumes:
+      - redisdata:/data
+
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    restart: unless-stopped
+    volumes:
+      - kuma:/app/data
+
+volumes:
+  caddy_data:
+  caddy_config:
+  pgdata:
+  redisdata:
+  kuma:</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<div class="callout tip">
+  <span class="callout-k">注意端口</span>
+  <p>这份编排里只有 Caddy 映射了宿主端口，PostgreSQL、Redis、Uptime Kuma <strong>只在内部网络可达</strong>——公网根本连不上，也就没有「忘了改密码被挖矿」的机会。需要从宿主机调试数据库时用 <code>docker compose exec postgres psql -U app</code>，不要为此把 5432 开到公网。</p>
+</div>
+
+<h2 id="caddy">4. Caddyfile 与 .env</h2>
+<div class="code" data-lang="caddy"><span class="code-title">/opt/stacks/app/Caddyfile</span><pre><code>app.example.com {
+    encode zstd gzip
+    reverse_proxy app:3000
+}
+
+status.example.com {
+    basic_auth {
+        admin $2a$14$请替换为 caddy hash-password 生成的哈希
+    }
+    reverse_proxy uptime-kuma:3001
+}</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<div class="code" data-lang="bash"><span class="code-title">生成 Uptime Kuma 面板的登录密码哈希</span><pre><code>docker run --rm caddy:2-alpine caddy hash-password --plaintext '你的强密码'</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<div class="code" data-lang="ini"><span class="code-title">/opt/stacks/app/.env（chmod 600，不要提交到 git）</span><pre><code>DB_PASSWORD=替换为至少20位随机密码
+REDIS_PASSWORD=替换为另一个至少20位随机密码</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<div class="code" data-lang="bash"><span class="code-title">生成随机密码并创建 .env</span><pre><code>cd /opt/stacks/app
+cat &gt; .env &lt;&lt;EOF
+DB_PASSWORD=$(openssl rand -base64 24 | tr -d '/+=' | cut -c1-24)
+REDIS_PASSWORD=$(openssl rand -base64 24 | tr -d '/+=' | cut -c1-24)
+EOF
+chmod 600 .env</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<p>Caddy 首次启动会自动为 <code>app.example.com</code> 申请 Let's Encrypt 证书（需域名已解析到本机、80/443 可从公网访问）。证书保存在 <code>caddy_data</code> 卷中，备份该卷可以避免重复申请触发频率限制。</p>
+
+<h2 id="start">5. 启动与验收</h2>
+<div class="code" data-lang="bash"><span class="code-title">启动并查看状态</span><pre><code>cd /opt/stacks/app
+docker compose config -q        # 先校验 YAML 与变量
+docker compose pull
+docker compose up -d
+docker compose ps
+docker compose logs --tail=50 caddy</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<div class="code" data-lang="bash"><span class="code-title">验收：证书、跳转、安全头、端口暴露</span><pre><code>curl -sI https://app.example.com | head -12
+curl -sI http://app.example.com | head -3          # 应返回 308 跳 HTTPS
+docker ps --format '{{.Names}}\t{{.Ports}}'        # 除 caddy 外不应出现 0.0.0.0 映射
+docker compose exec -T postgres pg_isready -U app</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<ul>
+  <li>访问 <code>https://status.example.com</code>，用 <code>admin</code> 和你设置的密码登录 Uptime Kuma，添加对 <code>https://app.example.com</code> 的 HTTP 监控与证书到期提醒，配置告警渠道（邮件 / 企业微信 / Telegram）。</li>
+  <li>把 Uptime Kuma 的「状态页」按需公开，或只留给自己巡检用。</li>
+</ul>
+
+<h2 id="backup">6. 备份与恢复</h2>
+<div class="code" data-lang="bash"><span class="code-title">/opt/stacks/app 的每日备份（模板见 skills/service-setup/scripts/backup.sh）</span><pre><code>#!/usr/bin/env bash
+set -euo pipefail
+STACK_DIR=&quot;${STACK_DIR:-/opt/stacks/app}&quot;
+BACKUP_DIR=&quot;${BACKUP_DIR:-/data/backup}&quot;
+KEEP_DAYS=&quot;${KEEP_DAYS:-14}&quot;
+DB_USER=&quot;${DB_USER:-app}&quot;
+DB_NAME=&quot;${DB_NAME:-appdb}&quot;
+
+FILE=&quot;$BACKUP_DIR/${DB_NAME}-$(date +%F-%H%M).dump&quot;
+mkdir -p &quot;$BACKUP_DIR&quot;
+docker compose -f &quot;$STACK_DIR/docker-compose.yml&quot; exec -T postgres \
+  pg_dump -U &quot;$DB_USER&quot; -Fc &quot;$DB_NAME&quot; &gt; &quot;$FILE&quot;
+[[ -s &quot;$FILE&quot; ]] || { echo &quot;备份失败：文件为空&quot; &gt;&amp;2; exit 1; }
+find &quot;$BACKUP_DIR&quot; -name &quot;${DB_NAME}-*.dump&quot; -mtime +&quot;$KEEP_DAYS&quot; -delete
+# 可选：同步到对象存储（需先 rclone config）
+if [[ -n &quot;${RCLONE_REMOTE:-}&quot; ]] &amp;&amp; command -v rclone &gt;/dev/null 2&gt;&amp;1; then
+  rclone copy &quot;$FILE&quot; &quot;$RCLONE_REMOTE&quot; --quiet
+fi
+echo &quot;OK: $FILE ($(du -h &quot;$FILE&quot; | cut -f1))&quot;</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<div class="code" data-lang="bash"><span class="code-title">加入定时任务：每天 03:20 跑备份，并上传对象存储</span><pre><code>sudo mkdir -p /data/backup
+# 把脚本放到 /opt/stacks/app/backup.sh 并赋可执行权限后：
+( sudo crontab -l 2&gt;/dev/null; echo &quot;20 3 * * * RCLONE_REMOTE='oss:opc-backup/app' /opt/stacks/app/backup.sh &gt;&gt; /var/log/opc-backup.log 2&gt;&amp;1&quot; ) | sudo crontab -</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<div class="code" data-lang="bash"><span class="code-title">恢复演练：导入到临时库并检查表</span><pre><code>cd /opt/stacks/app
+docker compose exec -T postgres createdb -U app appdb_restore
+docker compose exec -T postgres pg_restore -U app -d appdb_restore --no-owner &lt; /data/backup/appdb-2026-12-31-0320.dump
+docker compose exec -T postgres psql -U app -d appdb_restore -c &quot;\dt&quot;
+docker compose exec -T postgres dropdb -U app appdb_restore</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+
+<h2 id="upgrade">7. 升级、回滚与非容器应用</h2>
+<h3 id="upgrade-rollback">7.1 升级与回滚</h3>
+<div class="code" data-lang="bash"><span class="code-title">升级到新版本（镜像 tag 写死在 compose 里）</span><pre><code>cd /opt/stacks/app
+git pull --ff-only                      # 或手动修改 image tag
+./backup.sh                             # 先备份
+docker compose pull app
+docker compose up -d app
+docker compose logs --tail=50 app
+# 回滚：把 image tag 改回上一个版本，再 up -d</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<div class="callout warn">
+  <span class="callout-k">数据库迁移不可逆</span>
+  <p>应用升级若包含数据库 schema 迁移，<strong>回滚镜像不等于回滚数据</strong>。涉及迁移的升级：先备份 → 在测试环境验证迁移脚本 → 生产执行 → 记录迁移版本。大版本迁移务必保留升级前的完整 dump。</p>
+</div>
+<h3 id="systemd">7.2 非容器应用：systemd 托管</h3>
+<div class="code" data-lang="ini"><span class="code-title">/etc/systemd/system/myapp.service</span><pre><code>[Unit]
+Description=My App (standalone)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=deploy
+WorkingDirectory=/opt/apps/myapp
+EnvironmentFile=/opt/apps/myapp/.env
+ExecStart=/opt/apps/myapp/current/myapp
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/data/myapp
+
+[Install]
+WantedBy=multi-user.target</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<div class="code" data-lang="bash"><span class="code-title">启用并查看日志</span><pre><code>sudo systemctl daemon-reload
+sudo systemctl enable --now myapp
+systemctl status myapp --no-pager
+journalctl -u myapp -n 50 --no-pager</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>
+<p>容器方式不需要额外写 unit：<code>restart: unless-stopped</code> 已经负责进程拉起；如果你的服务需要跑在非 root 用户下，在 Compose 里加 <code>user: "1000:1000"</code> 和 <code>read_only: true</code> 等参数。</p>
+
+<h2 id="accept">8. 上线验收清单</h2>
+<ul class="check-list">
+  <li><strong>HTTPS</strong>：<code>https://</code> 正常、HTTP 跳转、证书自动续期由 Caddy 托管且 <code>caddy_data</code> 卷已纳入备份。</li>
+  <li><strong>端口</strong>：<code>docker ps</code> 中只有 Caddy 映射宿主端口；数据库与缓存仅在内部网络。</li>
+  <li><strong>密钥</strong>：<code>.env</code> 权限 600、不在 git 中；仓库无硬编码密码。</li>
+  <li><strong>备份</strong>：cron 已配置、已成功跑过一次、已完成一次恢复演练；备份同步到了异地。</li>
+  <li><strong>监控</strong>：Uptime Kuma 已添加站点 HTTP 监控、证书到期监控与至少一个告警渠道。</li>
+  <li><strong>版本</strong>：镜像使用固定 tag；有 README 说明升级与回滚步骤。</li>
+  <li><strong>合规</strong>：页脚备案号完整；日志保留满足 ≥ 6 个月。</li>
+</ul>
+
+<div class="callout tip">
+  <span class="callout-k">让 AI 来搭</span>
+  <p>把域名、镜像、端口告诉 Agent：「用 service-setup 模板在 <code>/opt/stacks/app</code> 生成 Compose 与 Caddyfile，先输出文件内容与风险说明，等我确认再写入；写完后按验收清单逐项检查。」执行前先读<a href="../../../high-resource/ai-ops/#levels">AI 运维 · 权限分级</a>，别把 L3 变更交给它自动跑。</p>
+</div>
+
+<p>至此高资源路线的技术部分结束。接下来补齐创业侧：<a href="../../../opc/">OPC 创业清单</a>。</p>
+      </div>
+      <div class="article-foot"><a href="https://github.com/zhangqi-net/opc/edit/main/src/pages/high-resource/skills/service-setup.html" target="_blank" rel="noopener">发现错误或过时内容？在 GitHub 编辑本页 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div>
+      <nav class="pager" aria-label="章节翻页"><a class="pager-link is-prev" href="../../../high-resource/skills/os-baseline/"><span class="pager-k">← 上一篇</span><strong>OS 基础配置</strong></a><span></span></nav>
+    </article>
+    <aside class="toc" aria-label="本页目录"><p class="toc-title">ON THIS PAGE</p><ul><li class="toc-lv2"><a href="#why">1. 为什么是这套组合</a></li><li class="toc-lv2"><a href="#layout">2. 目录结构</a></li><li class="toc-lv2"><a href="#compose">3. docker-compose.yml</a></li><li class="toc-lv2"><a href="#caddy">4. Caddyfile 与 .env</a></li><li class="toc-lv2"><a href="#start">5. 启动与验收</a></li><li class="toc-lv2"><a href="#backup">6. 备份与恢复</a></li><li class="toc-lv2"><a href="#upgrade">7. 升级、回滚与非容器应用</a></li><li class="toc-lv3"><a href="#upgrade-rollback">7.1 升级与回滚</a></li><li class="toc-lv3"><a href="#systemd">7.2 非容器应用：systemd 托管</a></li><li class="toc-lv2"><a href="#accept">8. 上线验收清单</a></li></ul></aside>
+  </div>
+</main>
+<footer class="footer">
+  <div class="footer-in">
+    <div class="foot-brand">
+      <span class="brand-mark" aria-hidden="true"><span>OPC</span></span>
+      <p class="foot-title">OPC 基建指引</p>
+      <p class="foot-desc">一人公司的 IT 基础设施手册。写给一个人的全栈基建：从域名备案到托管物理机，从合规底线到 AI 运维。</p>
+      <p class="foot-meta"><a href="https://github.com/zhangqi-net/opc" target="_blank" rel="noopener">GitHub · zhangqi-net/opc <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></p>
+    </div>
+    <div class="foot-col"><h4>低资源起步</h4><a href="../../../low-resource/">官网、博客、小工具、MVP —— 一年几百块把站点合法地跑起来</a></div><div class="foot-col"><h4>高资源自托管</h4><a href="../../../high-resource/">大带宽、大存储、GPU 与持续高负载 —— 算清账，再决定要不要上金属</a></div><div class="foot-col"><h4>OPC 创业清单</h4><a href="../../../opc/">基建之外，一人公司还要搞定主体、合规、收款、合同和获客</a></div><div class="foot-col"><h4>工具与清单</h4><a href="../../../tools/">两个可以直接用的交互工具：算账，和检查有没有漏项</a></div>
+    <div class="foot-col"><h4>关于</h4>
+      <a href="../../../about/">关于本站与免责声明</a>
+      <a href="../../../tools/cost-calculator/">云资源成本计算器</a>
+      <a href="../../../tools/checklist/">上线合规检查清单</a>
+      <a href="https://github.com/zhangqi-net/opc/tree/main/skills" target="_blank" rel="noopener">AI 运维 Skill 包 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 OPC 基建指引 · 内容 CC BY-NC-SA 4.0 · 代码 MIT · 更新于 2026-12-31</span>
+    <span>仅供信息参考，不构成法律意见；法规与价格以主管部门和厂商最新公布为准。</span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="search-row">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="search-input" type="search" placeholder="搜索：备案、云主机、等保、Docker、商标…" autocomplete="off" spellcheck="false">
+      <kbd>ESC</kbd>
+    </div>
+    <div class="search-body" id="search-results">
+      <p class="search-empty">输入关键词开始搜索。支持标题、摘要、标签与正文。</p>
+    </div>
+    <div class="search-tip">回车打开第一条 · ↑↓ 选择 · <span>共 <b id="search-count">0</b> 篇内容</span></div>
+  </div>
+</div>
+<script src="../../../assets/js/app.js" defer></script>
+</body>
+</html>

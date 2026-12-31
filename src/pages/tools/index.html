@@ -1,0 +1,55 @@
+---
+{
+  "navTitle": "工具总览",
+  "title": "工具与清单：算账、查漏、落地",
+  "order": 0,
+  "layout": "wide",
+  "summary": "两个在浏览器里直接运行的小工具：云资源成本计算器（云 vs 自托管 TCO）与上线合规检查清单（41 项，可保存导出）。",
+  "tags": ["工具"]
+}
+---
+<p class="tool-intro">这两个工具都是<strong>纯前端、零依赖</strong>的：不上传数据、不调用后端，计算结果与勾选进度只保存在你自己的浏览器里。所有默认价格与检查项都可以按实际情况调整。</p>
+
+<div class="tool-grid" style="margin-top:26px">
+  <a class="toolcard" href="/tools/cost-calculator/">
+    <span class="tool-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7h8M8 11h2M12 11h2M16 11h.01M8 15h2M12 15h2M16 15h.01M8 19h2M12 19h4"/></svg>
+    </span>
+    <span>
+      <h3>云资源成本计算器</h3>
+      <p>左边填云上 8 类科目的月账单，右边填硬件采购、托管、带宽、电力、备份与运维时间；实时给出月成本对比、36 个月累计曲线、回本点与 12/24/36 个月对照表。内置四个场景：官网博客、SaaS 小应用、AI 推理单卡、大内存计算。</p>
+      <span class="tool-go">打开计算器 →</span>
+    </span>
+  </a>
+  <a class="toolcard" href="/tools/checklist/">
+    <span class="tool-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5 6 8.5 9.5 5M4 12.5 6 14.5 9.5 11M4 18.5 6 20.5 9.5 17M12.5 7.5H20M12.5 13.5H20M12.5 19.5H20"/></svg>
+    </span>
+    <span>
+      <h3>上线合规与安全检查清单</h3>
+      <p>覆盖六个阶段的 41 项检查：主体与域名、备案与手续、主机与部署安全、数据与日志、合规与制度、运营与持续合规。每项附说明与对应章节，勾选进度自动保存，可导出 / 导入 JSON 或直接打印。</p>
+      <span class="tool-go">打开检查清单 →</span>
+    </span>
+  </a>
+</div>
+
+<h2 style="margin:44px 0 14px;font:700 24px/1.3 var(--serif)">怎么配合章节使用</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>时机</th><th>用什么</th><th>产出</th></tr></thead>
+    <tbody>
+      <tr><td>选路线前</td><td><a href="/tools/cost-calculator/">成本计算器</a></td><td>云 vs 自托管的月成本、36 个月累计曲线、回本点，决定走哪条路线</td></tr>
+      <tr><td>上线前</td><td><a href="/tools/checklist/">上线检查清单</a>（A / B / C 组）</td><td>备案、主机、HTTPS、端口、备份是否就绪</td></tr>
+      <tr><td>上线后 30 日内</td><td>清单 D / E 组</td><td>公安联网备案、日志留存、隐私政策、等保与 AI 备案判断</td></tr>
+      <tr><td>持续运营</td><td>清单 F 组 + 每月成本核算</td><td>续费与订阅合规、对账、监控告警、开源合规、应急预案</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 style="margin:44px 0 14px;font:700 24px/1.3 var(--serif)">配套 Skill 包</h2>
+<p class="tool-intro">除了浏览器里的工具，仓库的 <a href="https://github.com/zhangqi-net/opc/tree/main/skills" target="_blank" rel="noopener"><code>skills/</code></a> 目录还提供了 5 个可交给 AI Agent 执行的运维技能（<code>opc-infra</code> 总入口 + OS 选型、安装、基线加固、服务搭建），以及加固脚本、Compose 模板、备份脚本与成本核算 CSV 模板。安装与用法见 <a href="/high-resource/ai-ops/#install">用 AI 管理基础设施</a>。</p>
+
+<div class="callout tip" style="margin-top:26px">
+  <span class="callout-k">免责提示</span>
+  <p>计算器中的默认价格为 2025–2026 年市场常见量级，仅用于决策参考，不构成报价；请以云厂商、机房与服务商的实际报价为准。检查清单为一般性信息整理，不构成法律意见，具体要求以主管部门规定为准。</p>
+</div>

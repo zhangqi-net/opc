@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://zhangqi-net.github.io/opc/sitemap.xml

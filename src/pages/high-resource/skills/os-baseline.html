@@ -1,0 +1,201 @@
+---
+{
+  "navTitle": "OS 基础配置",
+  "title": "OS 基础配置：上线前的八项基线",
+  "order": 6,
+  "summary": "用户与 SSH、防火墙、自动更新、fail2ban、时间同步、日志上限、Docker 与目录规范。附可复制的配置与幂等加固脚本（支持 dry-run）。",
+  "tags": ["Skill", "基线", "SSH", "Docker"]
+}
+---
+<p class="lede">云厂商给的系统镜像只是「能启动」，离「能上生产」还差一层基线。这一章列的八项配置，每一项都对应一类高频事故：SSH 被爆破、端口裸奔、日志撑爆磁盘、Docker 绕过防火墙、时间漂移导致证书校验失败。照着做完，再交给 AI 巡检和维护。</p>
+
+<div class="callout note">
+  <span class="callout-k">对应 Skill</span>
+  <p>仓库路径：<code>skills/os-baseline/SKILL.md</code>，脚本：<code>skills/os-baseline/scripts/harden.sh</code>（支持 <code>--dry-run</code>，适用 Debian 12+ / Ubuntu 22.04+）。Agent 会先只读检查、再给出变更计划、经你确认后执行。</p>
+</div>
+
+<h2 id="items">1. 八项基线清单</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>项目</th><th>要做到什么</th><th>验收命令</th></tr></thead>
+    <tbody>
+      <tr><td>① 用户与权限</td><td>创建普通运维用户并加入 sudo 组；禁止 root 直接登录</td><td><code>id deploy</code> · <code>sshd -T | grep permitrootlogin</code></td></tr>
+      <tr><td>② SSH 加固</td><td>仅密钥登录、禁密码、限制可登录用户、最大尝试 3 次</td><td><code>sshd -T | grep -E 'passwordauth|allowusers'</code></td></tr>
+      <tr><td>③ 防火墙</td><td>默认拒绝入站，仅放行 80、443、限定来源的 22</td><td><code>sudo ufw status verbose</code></td></tr>
+      <tr><td>④ 自动更新</td><td>安全更新自动安装；内核更新按需重启</td><td><code>systemctl status unattended-upgrades</code></td></tr>
+      <tr><td>⑤ 入侵防护</td><td>fail2ban 保护 SSH（可扩展到 Nginx 登录爆破）</td><td><code>sudo fail2ban-client status sshd</code></td></tr>
+      <tr><td>⑥ 时间与日志</td><td>时区 Asia/Shanghai、NTP 同步；journald 持久化并限制体积</td><td><code>timedatectl</code> · <code>journalctl --disk-usage</code></td></tr>
+      <tr><td>⑦ Docker</td><td>官方源安装；日志限制大小与份数；数据目录可迁移到数据盘</td><td><code>docker info | grep -E 'Logging|Docker Root'</code></td></tr>
+      <tr><td>⑧ 目录规范</td><td>应用、站点、数据、备份各归其位</td><td><code>ls -ld /opt/stacks /srv /data</code></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="script">2. 方式一：用加固脚本（推荐先 dry-run）</h2>
+<p>脚本是幂等的：重复执行不会破坏已有配置；默认<strong>不会</strong>关闭 root 登录或禁用密码，除非你显式传 <code>--user &lt;你的运维用户&gt;</code> 并确认该用户的 SSH 密钥登录已经可用。</p>
+```
+bash 先预览将要做哪些改动（不写入任何文件）
+sudo bash skills/os-baseline/scripts/harden.sh --dry-run --user deploy
+
+# 确认无误后执行
+sudo bash skills/os-baseline/scripts/harden.sh --user deploy
+
+# 可选：同时安装/配置 Docker（日志限制、data-root）
+sudo bash skills/os-baseline/scripts/harden.sh --user deploy --docker
+```
+<div class="callout warn">
+  <span class="callout-k">执行前 3 个确认</span>
+  <ul>
+    <li>你当前是用 <strong>root 或带 sudo 的账号 + SSH 密钥</strong>登录的，并且 <code>deploy</code> 用户的 <code>~/.ssh/authorized_keys</code> 已放入你的公钥（脚本会检查，不存在则跳过 SSH 收紧并提示）。</li>
+    <li>云安全组 / 机房防火墙已放行 80、443 与你的 SSH 端口；<code>--ssh-port</code> 如改过端口需要同步传入。</li>
+    <li><strong>保留一个当前已登录的终端</strong>，另开窗口验证 <code>ssh deploy@&lt;IP&gt;</code> 能登录后再关闭旧会话。</li>
+  </ul>
+</div>
+
+<h2 id="manual">3. 方式二：手工逐步配置</h2>
+<h3 id="user">3.1 创建运维用户</h3>
+```
+bash 创建 deploy 用户并配置 sudo
+sudo adduser --disabled-password --gecos "" deploy
+sudo usermod -aG sudo deploy
+sudo mkdir -p /home/deploy/.ssh && sudo chmod 700 /home/deploy/.ssh
+# 本地执行：把公钥拷过去
+ssh-copy-id -i ~/.ssh/id_ed25519.pub deploy@<服务器IP>
+```
+<p>登录 <code>deploy</code> 确认 <code>sudo whoami</code> 返回 <code>root</code>，再进行下一步。</p>
+<h3 id="sshd">3.2 SSH 加固</h3>
+```
+ini /etc/ssh/sshd_config.d/99-opc-hardening.conf
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+MaxAuthTries 3
+LoginGraceTime 20
+AllowUsers deploy
+ClientAliveInterval 300
+ClientAliveCountMax 2
+```
+```
+bash 校验并重载（保持当前会话不断开）
+sudo sshd -t && sudo systemctl reload ssh
+# 新开一个终端验证：ssh deploy@<IP> 成功，ssh root@<IP> 失败
+```
+<h3 id="ufw">3.3 防火墙与自动更新</h3>
+```
+bash ufw + fail2ban + 自动安全更新
+sudo apt update
+sudo apt install -y ufw fail2ban unattended-upgrades
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw allow from <你的固定IP> to any port 22 proto tcp
+sudo ufw --force enable
+sudo systemctl enable --now fail2ban
+sudo dpkg-reconfigure -plow unattended-upgrades   # 选择 Yes
+```
+<div class="callout note">
+  <span class="callout-k">IP 不固定怎么办</span>
+  <p>家用宽带 IP 会变。可以：（a）云安全组只放行当前 IP，变了去控制台改；（b）用 Tailscale / WireGuard 组网，SSH 只监听内网地址；（c）至少坚持密钥登录 + fail2ban，把 22 对公网开放的风险降到可接受。不要用「改 SSH 端口」当安全措施。</p>
+</div>
+<h3 id="journal">3.4 时间、日志与内核参数</h3>
+```
+bash 时区与时间同步
+sudo timedatectl set-timezone Asia/Shanghai
+sudo timedatectl set-ntp true
+```
+```
+ini /etc/systemd/journald.conf.d/99-opc.conf
+[Journal]
+Storage=persistent
+SystemMaxUse=1G
+SystemMaxFileSize=100M
+```
+```
+bash 让配置生效并创建持久化目录
+sudo mkdir -p /var/log/journal
+sudo systemctl restart systemd-journald
+journalctl --disk-usage
+```
+```
+ini /etc/sysctl.d/99-opc.conf — 文件句柄与连接跟踪
+fs.file-max = 200000
+fs.inotify.max_user_watches = 524288
+net.core.somaxconn = 4096
+```
+```
+bash 应用 sysctl
+sudo sysctl --system >/dev/null
+```
+<h3 id="docker">3.5 安装 Docker 与日志限制</h3>
+```
+bash 官方源安装 Docker（Ubuntu；Debian 将 ubuntu 换成 debian）
+sudo install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo $VERSION_CODENAME) stable" | sudo tee /etc/apt/sources.list.d/docker.list >/dev/null
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+sudo systemctl enable --now docker
+```
+<p>中国大陆网络访问 Docker 官方源可能较慢，可改用云厂商提供的镜像源（如阿里云、腾讯云容器镜像加速地址），配置方式以厂商文档为准。</p>
+<p>Docker 默认的 json-file 日志<strong>没有大小限制</strong>，一个死循环打印的容器能在几小时内写满磁盘。写入 <code>/etc/docker/daemon.json</code> 后重启 Docker：</p>
+```
+json /etc/docker/daemon.json
+{
+  "log-driver": "json-file",
+  "log-opts": { "max-size": "10m", "max-file": "3" },
+  "live-restore": true
+}
+```
+```
+bash 重启 Docker 使配置生效
+sudo systemctl restart docker
+docker info | grep -E 'Logging Driver|Docker Root Dir'
+```
+<p><code>live-restore</code> 让 Docker 守护进程重启时容器不中断；若数据盘空间大，可把 <code>data-root</code> 迁到 <code>/data/docker</code>（迁移前停止 Docker 并复制 <code>/var/lib/docker</code>）。</p>
+<h3 id="dirs">3.6 目录规范</h3>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>目录</th><th>放什么</th><th>备注</th></tr></thead>
+    <tbody>
+      <tr><td><code>/opt/stacks/&lt;name&gt;/</code></td><td>每个 Compose 服务栈：<code>docker-compose.yml</code>、<code>.env</code>（600）、配置</td><td>整体用 git 管理（<code>.env</code> 忽略）</td></tr>
+      <tr><td><code>/srv/</code></td><td>静态站点文件</td><td>Nginx / Caddy 的 root</td></tr>
+      <tr><td><code>/data/</code></td><td>数据盘挂载点：数据库卷、上传文件、备份</td><td>独立磁盘，重装系统不受影响</td></tr>
+      <tr><td><code>/data/backup/</code></td><td>本地备份暂存，随后同步到对象存储</td><td>本机备份不算备份</td></tr>
+      <tr><td><code>/var/log/</code></td><td>系统与 Web 日志</td><td>保留 ≥ 6 个月，logrotate 管理</td></tr>
+    </tbody>
+  </table>
+</div>
+```
+bash 创建目录骨架
+sudo mkdir -p /opt/stacks /srv /data/backup
+sudo chown -R "$USER":"$USER" /opt/stacks /srv
+```
+
+<h2 id="verify">4. 验收与回滚</h2>
+```
+bash 基线验收
+sshd -T | grep -E 'permitrootlogin|passwordauthentication|allowusers|maxauthtries'
+sudo ufw status verbose | head -12
+systemctl is-active fail2ban unattended-upgrades docker
+timedatectl | grep -E 'Time zone|synchronized'
+cat /etc/docker/daemon.json 2>/dev/null
+docker ps --format '{{.Names}}\t{{.Ports}}'   # 确认没有 0.0.0.0 暴露数据库端口
+```
+<ul>
+  <li><strong>回滚</strong>：变更前打云主机关联快照；SSH 被锁时通过云控制台 VNC / 机房 IPMI 登录，把 <code>/etc/ssh/sshd_config.d/99-opc-hardening.conf</code> 删除后 <code>systemctl reload ssh</code>。</li>
+  <li><strong>把结果交给 AI 复核</strong>：「用 os-baseline 的验收清单检查一遍上面这些输出，逐项标注合规 / 不合规 / 待确认。」</li>
+</ul>
+
+<h2 id="checklist">本章检查清单</h2>
+<ul class="check-list">
+  <li><strong>用户</strong>：普通运维用户可密钥登录 + sudo；root 与密码登录均已关闭。</li>
+  <li><strong>防火墙</strong>：ufw 启用；仅 80、443、限定来源的 22；Docker 发布端口无 0.0.0.0 暴露。</li>
+  <li><strong>更新与防护</strong>：自动安全更新、fail2ban、时间同步运行正常。</li>
+  <li><strong>日志</strong>：journald 持久化且限制体积；Nginx 日志按天轮转并保留 ≥ 6 个月。</li>
+  <li><strong>Docker</strong>：日志上限 10m × 3；<code>data-root</code> 位置符合预期（系统盘或数据盘）。</li>
+  <li><strong>目录</strong>：<code>/opt/stacks</code>、<code>/srv</code>、<code>/data</code> 已就绪，权限归属正确。</li>
+</ul>
+
+<p>基线完成，开始搭服务——<a href="/high-resource/skills/service-setup/">服务搭建</a>。</p>
