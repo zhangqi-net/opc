@@ -4,11 +4,11 @@
 
 | 文件 | 用途 | 对应章节 |
 | --- | --- | --- |
-| `cost-model.csv` | 云资源成本核算表（9 类科目 + MAU/MRR/单用户成本，含 3 个月示例） | [云资源成本核算](https://ops.zhangqi.net/high-resource/cost-accounting/) |
-| `nginx-site.conf` | Nginx 站点配置：静态站点 / 反代应用（与 certbot 配合） | [网站搭建](https://ops.zhangqi.net/low-resource/website/) |
-| `Caddyfile` | Caddy 2 站点配置：自动 HTTPS、静态站点、反代、basic_auth 面板 | [网站搭建](https://ops.zhangqi.net/low-resource/website/) |
-| `myapp.service` | systemd unit 模板（非容器应用托管 + 基础加固） | [服务搭建](https://ops.zhangqi.net/high-resource/skills/service-setup/) |
-| `backup.sh` | 通用目录备份脚本（tar.gz + 校验 + 保留天数 + 可选 rclone 同步） | [备份恢复](https://ops.zhangqi.net/low-resource/database-cache/) |
+| `cost-model.csv` | 云资源成本核算表（9 类科目 + MAU/MRR/单用户成本，含 3 个月示例） | [云资源成本核算](https://opc.zhangqi.net/high-resource/cost-accounting/) |
+| `nginx-site.conf` | Nginx 站点配置：静态站点 / 反代应用（与 certbot 配合） | [网站搭建](https://opc.zhangqi.net/low-resource/website/) |
+| `Caddyfile` | Caddy 2 站点配置：自动 HTTPS、静态站点、反代、basic_auth 面板 | [网站搭建](https://opc.zhangqi.net/low-resource/website/) |
+| `myapp.service` | systemd unit 模板（非容器应用托管 + 基础加固） | [服务搭建](https://opc.zhangqi.net/high-resource/skills/service-setup/) |
+| `backup.sh` | 通用目录备份脚本（tar.gz + 校验 + 保留天数 + 可选 rclone 同步） | [备份恢复](https://opc.zhangqi.net/low-resource/database-cache/) |
 
 ## 使用提醒
 

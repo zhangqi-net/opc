@@ -5,7 +5,7 @@ export const SITE = {
   tagline: '一人公司的 IT 基础设施手册',
   description:
     '写给一人公司（OPC）的 IT 基础设施指南：域名、备案、云主机、建站、安全、数据库缓存，以及高资源场景下的成本核算、托管物理机和 AI 运维技能包。',
-  url: 'https://ops.zhangqi.net',
+  url: 'https://opc.zhangqi.net',
   repo: 'https://github.com/zhangqi-net/opc',
   updated: '2026-12-31',
   version: 'v0.1.0',
