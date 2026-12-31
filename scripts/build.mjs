@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE, SECTIONS } from '../src/site.config.mjs';
+import { PARTNERS, hasPromo, PROMO_DISCLOSURE } from '../src/partners.config.mjs';
 import { renderChapter, renderWide, renderSimple, renderHome, render404, esc } from '../src/layout.mjs';
 
 const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -48,6 +49,16 @@ const expandCode = (raw) =>
     const t = title ? `<span class="code-title">${esc(title.trim())}</span>` : '';
     return `<div class="code" data-lang="${esc(l)}">${t}<pre><code>${esc(code.replace(/\n$/, ''))}</code></pre><button class="code-copy" type="button" data-copy aria-label="复制代码">复制</button></div>`;
   });
+
+// 把页面里的 {{partner:id}} / {{promo-disclosure}} 替换为 src/partners.config.mjs 中的链接与声明
+const applyPartners = (html) =>
+  html
+    .replace(/\{\{partner:([a-z0-9-]+)\}\}/g, (m, id) => {
+      const p = PARTNERS[id];
+      if (!p) throw new Error(`partners.config.mjs 中缺少 id：${id}`);
+      return p.url;
+    })
+    .replace(/\{\{promo-disclosure\}\}/g, () => (hasPromo() ? `<span class="promo-note">${PROMO_DISCLOSURE}</span>` : ''));
 
 // 为 h2/h3 补齐锚点并提取本页目录
 function buildToc(html) {
@@ -108,7 +119,7 @@ function build() {
     const route = routeFor(p.section, p.slug);
     const depth = route.split('/').filter(Boolean).length;
     const prefix = '../'.repeat(depth) || './';
-    let body = expandCode(p.rawBody.trim());
+    let body = expandCode(applyPartners(p.rawBody.trim()));
     const { html, toc } = buildToc(body);
     body = html;
     // 正文里的站内绝对路径（href="/xxx"）按页面深度改写成相对路径，兼容 GitHub Pages 子路径部署

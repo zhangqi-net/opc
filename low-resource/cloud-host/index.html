@@ -59,9 +59,9 @@
   <p class="kicker">CHAPTER 03 · CLOUD FIRST</p>
   <h1>云主机购买：把每一分钱花在刀刃上</h1>
   <p class="lede">轻量应用服务器还是标准云服务器？规格、带宽、地域、镜像、登录方式怎么选？三个计费陷阱和一份购买时逐项核对清单。</p>
-  <div class="meta"><span>约 6 分钟</span><span>更新 2026-12-31</span><span class="tag">云主机</span><span class="tag">轻量服务器</span><span class="tag">成本</span></div>
+  <div class="meta"><span>约 7 分钟</span><span>更新 2026-12-31</span><span class="tag">云主机</span><span class="tag">轻量服务器</span><span class="tag">成本</span></div>
 </header>
-      <details class="mob-toc"><summary>本页目录 · 8 节</summary><ul><li class="toc-lv2"><a href="#which">1. 轻量应用服务器还是标准型？</a></li><li class="toc-lv2"><a href="#spec">2. 规格怎么选</a></li><li class="toc-lv2"><a href="#traps">3. 三个计费陷阱</a></li><li class="toc-lv2"><a href="#buy">4. 购买时逐项确认</a></li><li class="toc-lv2"><a href="#first-login">5. 首次登录与环境初始化</a></li><li class="toc-lv2"><a href="#ports">6. 公网端口最小化</a></li><li class="toc-lv2"><a href="#cost">7. 省钱但不降级的做法</a></li><li class="toc-lv2"><a href="#checklist">本章检查清单</a></li></ul></details>
+      <details class="mob-toc"><summary>本页目录 · 8 节</summary><ul><li class="toc-lv2"><a href="#which">1. 轻量应用服务器还是标准型？</a></li><li class="toc-lv3"><a href="#vendors">1.1 去哪里买：云主机申请入口</a></li><li class="toc-lv2"><a href="#spec">2. 规格怎么选</a></li><li class="toc-lv2"><a href="#traps">3. 三个计费陷阱</a></li><li class="toc-lv2"><a href="#buy">4. 购买时逐项确认</a></li><li class="toc-lv2"><a href="#first-login">5. 首次登录与环境初始化</a></li><li class="toc-lv2"><a href="#ports">6. 公网端口最小化</a></li><li class="toc-lv2"><a href="#cost">7. 省钱但不降级的做法</a></li><li class="toc-lv2"><a href="#checklist">本章检查清单</a></li></ul></details>
       <div class="prose">
 <p class="lede">低资源路线里，云主机是最大的一笔开销，也是最容易被「首年特价」带偏的决策。记住一个原则：<strong>先按当前负载买够用，把省下的钱留给域名、备份和合规；等账单真的顶上来，再走第二章的高资源路线算总账。</strong></p>
 
@@ -79,6 +79,25 @@
   </table>
 </div>
 <p><strong>结论</strong>：低资源路线的第一阶段，绝大多数人选<strong>轻量应用服务器</strong>。只有当你要把数据库拆到独立实例、需要对带宽做精细控制、或者业务要求更高 SLA 时，再升级到标准型。</p>
+
+<h3 id="vendors">1.1 去哪里买：云主机申请入口</h3>
+<p>同一规格各家活动价差异很大，下单前先对比「续费价」与「是否续费同价」。以下为厂商官方入口（新标签打开）；需要备案的选境内地域即可，与在哪家购买无关。</p>
+<div class="table-wrap">
+  <table class="vendor-table">
+    <thead><tr><th>厂商</th><th>申请入口</th><th>适合 / 备注</th></tr></thead>
+    <tbody>
+      <tr><td><strong>阿里云</strong></td><td><a class="btn btn-ghost btn-sm" href="https://www.aliyun.com/product/swas" target="_blank" rel="sponsored noopener">轻量应用服务器 →</a> <a class="btn btn-ghost btn-sm" href="https://www.aliyun.com/product/ecs" target="_blank" rel="sponsored noopener">云服务器 ECS →</a></td><td>新客活动多、生态最全；券与活动多，注意区分续费价</td></tr>
+      <tr><td><strong>腾讯云</strong></td><td><a class="btn btn-ghost btn-sm" href="https://cloud.tencent.com/product/lighthouse" target="_blank" rel="sponsored noopener">轻量应用服务器 →</a> <a class="btn btn-ghost btn-sm" href="https://cloud.tencent.com/product/cvm" target="_blank" rel="sponsored noopener">云服务器 CVM →</a></td><td>轻量与域名解析、备案同站，新手省心</td></tr>
+      <tr><td><strong>华为云</strong></td><td><a class="btn btn-ghost btn-sm" href="https://www.huaweicloud.com/product/ecs.html" target="_blank" rel="sponsored noopener">云服务器 ECS →</a></td><td>Flexus 轻量在同站入口；企业客户多</td></tr>
+      <tr><td><strong>百度智能云</strong></td><td><a class="btn btn-ghost btn-sm" href="https://cloud.baidu.com/product/bcc.html" target="_blank" rel="sponsored noopener">云服务器 BCC →</a></td><td>已有百度云生态（千帆等）时一并使用</td></tr>
+      <tr><td><strong>京东云</strong></td><td><a class="btn btn-ghost btn-sm" href="https://www.jdcloud.com/cn/products/virtual-machines" target="_blank" rel="sponsored noopener">云主机 →</a></td><td>云主机、数据库、安全产品线齐全</td></tr>
+      <tr><td><strong>UCloud</strong></td><td><a class="btn btn-ghost btn-sm" href="https://www.ucloud.cn/site/product/uhost.html" target="_blank" rel="sponsored noopener">云主机 →</a></td><td>性价比路线，活动价可关注</td></tr>
+      <tr><td><strong>西部数码</strong></td><td><a class="btn btn-ghost btn-sm" href="https://www.west.cn/cloudhost/" target="_blank" rel="sponsored noopener">云服务器 →</a></td><td>老牌 IDC，虚拟主机与云主机都有</td></tr>
+      <tr><td><strong>火山引擎</strong></td><td><a class="btn btn-ghost btn-sm" href="https://www.volcengine.com/product/ecs" target="_blank" rel="sponsored noopener">云服务器 ECS →</a></td><td>偏企业与伙伴合作，个人低资源场景活动较少</td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="calc-note"></p>
 
 <h2 id="spec">2. 规格怎么选</h2>
 <div class="table-wrap">
@@ -183,7 +202,7 @@ df -h &amp;&amp; free -h</code></pre><button class="code-copy" type="button" dat
       <div class="article-foot"><a href="https://github.com/zhangqi-net/opc/edit/main/src/pages/low-resource/cloud-host.html" target="_blank" rel="noopener">发现错误或过时内容？在 GitHub 编辑本页 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div>
       <nav class="pager" aria-label="章节翻页"><a class="pager-link is-prev" href="../../low-resource/icp-filing/"><span class="pager-k">← 上一篇</span><strong>ICP 与公安备案</strong></a><a class="pager-link is-next" href="../../low-resource/website/"><span class="pager-k">下一篇 →</span><strong>网站搭建</strong></a></nav>
     </article>
-    <aside class="toc" aria-label="本页目录"><p class="toc-title">ON THIS PAGE</p><ul><li class="toc-lv2"><a href="#which">1. 轻量应用服务器还是标准型？</a></li><li class="toc-lv2"><a href="#spec">2. 规格怎么选</a></li><li class="toc-lv2"><a href="#traps">3. 三个计费陷阱</a></li><li class="toc-lv2"><a href="#buy">4. 购买时逐项确认</a></li><li class="toc-lv2"><a href="#first-login">5. 首次登录与环境初始化</a></li><li class="toc-lv2"><a href="#ports">6. 公网端口最小化</a></li><li class="toc-lv2"><a href="#cost">7. 省钱但不降级的做法</a></li><li class="toc-lv2"><a href="#checklist">本章检查清单</a></li></ul></aside>
+    <aside class="toc" aria-label="本页目录"><p class="toc-title">ON THIS PAGE</p><ul><li class="toc-lv2"><a href="#which">1. 轻量应用服务器还是标准型？</a></li><li class="toc-lv3"><a href="#vendors">1.1 去哪里买：云主机申请入口</a></li><li class="toc-lv2"><a href="#spec">2. 规格怎么选</a></li><li class="toc-lv2"><a href="#traps">3. 三个计费陷阱</a></li><li class="toc-lv2"><a href="#buy">4. 购买时逐项确认</a></li><li class="toc-lv2"><a href="#first-login">5. 首次登录与环境初始化</a></li><li class="toc-lv2"><a href="#ports">6. 公网端口最小化</a></li><li class="toc-lv2"><a href="#cost">7. 省钱但不降级的做法</a></li><li class="toc-lv2"><a href="#checklist">本章检查清单</a></li></ul></aside>
   </div>
 </main>
 <footer class="footer">

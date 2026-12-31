@@ -1997,6 +1997,16 @@ ol.steps > li > p:last-child {
   line-height: 1.7;
   color: var(--muted);
 }
+.calc-note:empty {
+  display: none;
+}
+.promo-note {
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 8px;
+  color: var(--muted);
+}
 .result {
   position: sticky;
   top: calc(var(--topbar-h) + 20px);
@@ -2581,6 +2591,36 @@ ol.steps > li > p:last-child {
   .mini-table th:first-child,
   .mini-table td:first-child {
     white-space: normal;
+  }
+  /* 厂商入口表：手机上每行折叠为一张卡片，避免横向滚动 */
+  .vendor-table thead {
+    display: none;
+  }
+  .vendor-table,
+  .vendor-table tbody,
+  .vendor-table tr,
+  .vendor-table td {
+    display: block;
+    width: 100%;
+  }
+  .vendor-table tr {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line-2);
+  }
+  .vendor-table tr:last-child {
+    border-bottom: 0;
+  }
+  .vendor-table td {
+    padding: 0 !important;
+    border: 0 !important;
+    text-align: left;
+  }
+  .vendor-table td + td {
+    margin-top: 6px;
+  }
+  .vendor-table td:last-child {
+    font-size: 13px;
+    color: var(--muted);
   }
   .pager {
     grid-template-columns: 1fr;
